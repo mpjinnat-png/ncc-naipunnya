@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Naipunnya NCC Management System — V10 Prototype</title>
+<style>
+:root{--navy:#102b46;--blue:#1d527c;--gold:#e4b64b;--bg:#f3f6fa;--ink:#1d2939;--muted:#667085;--line:#e4e9f0;--green:#16865b;--red:#c63d4f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--navy);color:#fff;padding:22px 15px;display:flex;flex-direction:column;z-index:4}
+.brand{display:flex;gap:12px;align-items:center;padding:5px 8px 22px;border-bottom:1px solid #ffffff22}.crest{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#fff,#dce8f3);color:var(--navy);display:grid;place-items:center;font-weight:950;font-size:17px;border:2px solid #e4b64b;box-shadow:0 4px 12px #06152522;letter-spacing:-1px}.crest.logo{background:transparent;border:0;box-shadow:none;border-radius:0;padding:2px}.crest.logo img{width:100%;height:100%;object-fit:contain;display:block}.brand .crest.logo{width:48px;height:58px}.brand .institution-logo{width:48px;height:58px;object-fit:contain;background:#fff;border:1px solid #e4b64b;border-radius:8px;padding:2px;flex:0 0 auto}.brand{gap:9px}.login-brand .crest.logo{width:90px;height:100px}.idcard .crest.logo{width:64px;height:70px;margin:0 auto 8px}.brand strong{display:block;font-size:14px;line-height:1.35}.brand small{color:#b8c9d8;font-size:10px;letter-spacing:.08em}
+.nav{padding-top:18px;display:grid;gap:5px}.nav button{border:0;background:transparent;color:#d5e1eb;text-align:left;padding:11px 12px;border-radius:9px;font-size:13px}.nav button.active,.nav button:hover{background:#ffffff19;color:#fff}.nav .ico{display:inline-block;width:25px}.sidefoot{margin-top:auto;color:#9fb3c5;font-size:11px;padding:12px}
+.main{margin-left:245px;min-height:100vh;min-width:0;max-width:calc(100vw - 245px)}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:3}.topbar h1{font-size:18px;margin:0}.topright{display:flex;align-items:center;gap:12px}.role{border:1px solid var(--line);border-radius:20px;padding:7px 11px;font-size:12px;background:#fff}.avatar{width:34px;height:34px;border-radius:50%;background:#e8eef5;color:var(--navy);display:grid;place-items:center;font-weight:700}
+.content{padding:26px 30px;max-width:1450px;min-width:0;width:100%;margin:auto;overflow-x:hidden}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:22px}.hero-banner{position:relative;overflow:hidden;border-radius:18px;padding:30px 30px;margin-bottom:20px;color:#fff;background:linear-gradient(90deg,rgba(10,35,59,.96) 0%,rgba(16,55,83,.82) 48%,rgba(16,55,83,.16) 100%),url('https://static.pib.gov.in/WriteReadData/userfiles/image/img1JX1V.JPG') center 42%/cover no-repeat;min-height:210px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 30px #102b4630}.hero-banner h2,.hero-banner p{position:relative;z-index:1;text-shadow:0 2px 8px #071b2b88}.hero-banner .hero-mark{display:none}.hero-banner h2{margin:0 0 7px;font-size:22px}.hero-banner p{margin:0;color:#d7e7f3;font-size:12px;max-width:520px}.hero-banner .hero-mark{position:absolute;right:24px;top:10px;width:220px;max-width:38%;opacity:.88}.profile-photo{width:86px;height:100px;object-fit:cover;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 12px #102b4620;background:#eaf0f6}.photo-placeholder{width:86px;height:100px;border-radius:12px;background:#eaf0f6;color:#718096;display:grid;place-items:center;font-size:11px;text-align:center;border:1px dashed #aab8c7}.profile-head{display:flex;gap:14px;align-items:center}.pending-box{border:1px solid #f1d48a;background:#fff9e8;padding:12px;border-radius:10px;font-size:12px;margin:12px 0}.welcome h2{margin:0 0 6px;font-size:23px}.welcome p{margin:0;color:var(--muted);font-size:13px}.btn{border:0;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:650}.btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.gold{background:var(--gold);color:#182536}.btn.danger{background:#fff0f1;color:var(--red);border:1px solid #f6cbd0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel,.card{background:#fff;border:1px solid var(--line);border-radius:13px}.stat{padding:17px}.stat .label{font-size:11px;color:var(--muted)}.stat .num{font-size:27px;font-weight:750;margin:8px 0 3px}.stat .hint{font-size:10px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{padding:18px;margin-bottom:16px}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.panel h3{margin:0;font-size:14px}.muted{color:var(--muted);font-size:12px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick button{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;color:var(--ink)}.quick b{display:block;font-size:12px;margin:7px 0 3px}.quick small{color:var(--muted);font-size:10px}
+.tablewrap{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;min-width:1380px;font-size:12px} .tablewrap::-webkit-scrollbar{height:12px}.tablewrap::-webkit-scrollbar-thumb{background:#9aabba;border-radius:10px}.tablewrap::-webkit-scrollbar-track{background:#edf1f5;border-radius:10px}th{text-align:left;color:#697586;font-weight:650;background:#f8fafc}td,th{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:0}.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#edf2f7;color:#475467}.pill.green{background:#e8f6ef;color:#14764e}.pill.red{background:#fff0f1;color:#b42336}.pill.amber{background:#fff6df;color:#946200}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{border:1px solid #d7dee8;border-radius:8px;padding:10px 11px;background:#fff;font-size:12px;min-width:150px}.toolbar input{flex:1;min-width:190px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:#475467;font-weight:650}.field input,.field select,.field textarea{width:100%}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.empty{text-align:center;color:var(--muted);padding:28px}.notice{padding:11px 13px;background:#fff8e6;border:1px solid #f4e2ae;border-radius:9px;color:#775b12;font-size:11px;line-height:1.5;margin-bottom:15px}
+.modalback{position:fixed;inset:0;background:#0d1b2a88;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modalback.show{display:flex}.modal{background:#fff;border-radius:14px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalhead h3{margin:0;font-size:16px}.x{border:0;background:#f1f4f8;border-radius:50%;width:30px;height:30px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.mobilebar{display:none}.idcard{border:2px solid var(--navy);border-radius:12px;padding:18px;width:340px;max-width:100%;margin:10px auto;text-align:center}.idcard .crest{margin:0 auto 8px}.idcard h3{margin:5px;font-size:15px}.idcard p{font-size:11px;margin:4px}.idcard .idname{font-size:17px;font-weight:800;margin:12px 0 5px}
+@media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;max-width:calc(100vw - 205px)}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:650px){.sidebar{display:none}.main{margin-left:0;max-width:100vw;padding-bottom:65px}.topbar{height:58px;padding:0 15px}.content{padding:18px 14px}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:13px}.stat .num{font-size:23px}.quick{grid-template-columns:repeat(2,1fr)}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--navy);z-index:5;justify-content:space-around;padding:7px 2px env(safe-area-inset-bottom)}.mobilebar button{border:0;background:transparent;color:#d5e1eb;font-size:9px;padding:5px}.mobilebar button span{display:block;font-size:17px;margin-bottom:2px}.formgrid{grid-template-columns:1fr}}
+
+.login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#102b46,#1d527c);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:min(420px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 20px 60px #06152555}
+.login-brand{text-align:center;margin-bottom:22px}.login-brand .crest{margin:0 auto 12px}.login-brand h2{font-size:18px;margin:0 0 5px;color:var(--navy)}.login-brand p{font-size:11px;color:var(--muted);margin:0}
+.login-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f0f3f7;border-radius:9px;padding:4px;margin:18px 0}.login-tabs button{border:0;border-radius:7px;padding:10px;background:transparent;font-size:12px;color:#475467}.login-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #0001;font-weight:700}
+.login-help{font-size:10px;color:#667085;line-height:1.5;background:#f7f9fc;padding:10px;border-radius:8px;margin-top:12px}
+.cadet-self{background:#f7f9fc;border:1px solid var(--line);padding:14px;border-radius:10px;margin-bottom:14px}
+
+@media print{.sidebar,.topbar,.mobilebar,.no-print{display:none!important}.main{margin:0}.content{padding:0}.idcard{margin:0}}
+
+/* Revision 5 enhancements — section-wise parade QR and mobile camera scan */
+.qr-layout{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px;align-items:start}
+.qr-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;min-height:230px}
+.qr-card #qrCanvas{display:flex;justify-content:center;align-items:center;min-height:170px}
+.qr-card canvas,.qr-card img{max-width:190px;height:auto!important;margin:auto}.stat [id^="sectionQr"] canvas,.stat [id^="sectionQr"] img{max-width:100%;height:auto!important}
+.scanner-video{width:100%;max-width:420px;min-height:220px;max-height:55vh;object-fit:cover;border-radius:12px;background:#111;display:block;touch-action:manipulation}
+.idcard{position:relative;max-width:420px;margin:18px auto;padding:18px 20px;border:2px solid #102b46;border-radius:16px;background:linear-gradient(180deg,#fff,#fbfcff);text-align:center;overflow:hidden;box-shadow:0 8px 22px #102b4618}
+.idcard .idlogos{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.idcard .idlogos img{width:62px;height:62px;object-fit:contain}
+.idcard .idcollege{flex:1;font-size:15px;font-weight:850;line-height:1.2;color:#102b46}
+.idcard .idcollege small{display:block;font-size:9px;font-weight:600;letter-spacing:.08em;margin-top:4px}
+.idcard .idphoto{width:112px;height:130px;object-fit:cover;border:2px solid #d9e1ea;border-radius:12px;margin:10px auto}
+.idcard .idname{font-size:18px;font-weight:900;color:#102b46;margin:6px 0 10px}
+.idcard .idrows{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;text-align:left;font-size:11px;margin:12px 0}
+.idcard .idrows b{color:#102b46}
+.idcard .idfooter{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #d8bd70;padding-top:10px;margin-top:8px}
+.idcard .signature{width:150px;max-height:58px;object-fit:contain;display:block;margin:0 auto 3px}
+.idcard .idqr{width:82px;height:82px;object-fit:contain}
+.idcard .idqr canvas,.idcard .idqr img{width:82px!important;height:82px!important}
+@media(max-width:760px){.qr-layout{grid-template-columns:1fr}.idcard{max-width:100%;padding:14px}.content{padding:16px}}
+@media print{.idcard{box-shadow:none;break-inside:avoid}.no-print{display:none!important}}
+
+.photo-preview{display:block;max-width:110px;max-height:135px;object-fit:cover;border:1px solid var(--line);border-radius:9px;margin-top:8px}.public-id-mode .sidebar,.public-id-mode .topbar,.public-id-mode .mobilebar,.public-id-mode .no-print{display:none!important}.public-id-mode .main{margin:0}.public-id-mode .content{padding:12px}.public-id-mode #view>.panel{border:0;background:transparent}.public-id-mode .idcard{margin:12px auto}
+.photo-source-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.photo-source-actions .btn{min-height:40px}
+@media(max-width:650px){.photo-source-actions{display:grid;grid-template-columns:1fr 1fr}.photo-source-actions .btn{width:100%;white-space:normal}}
+
+/* V10 mobile/web usability repair */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.main,.content,#view{min-width:0;max-width:100%}
+.content{overflow-x:hidden}
+.tablewrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:760px}
+.panel,.welcome,.grid2,.stats{min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.toolbar>*{max-width:100%}
+button,.btn,select,input,textarea{touch-action:manipulation}
+@media(max-width:650px){
+ .main{margin-left:0!important;width:100%!important;max-width:100vw!important;padding-bottom:76px}
+ .content{padding:12px!important;width:100%;max-width:100vw}
+ .topbar{padding:0 12px!important}
+ .panel{padding:12px!important;margin-bottom:12px}
+ .panelhead{gap:8px;flex-wrap:wrap}
+ .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .toolbar input,.toolbar select{grid-column:span 2;width:100%;min-width:0}
+ .toolbar button{width:100%;min-width:0;white-space:normal;padding:9px 7px;font-size:12px}
+ .tablewrap{overflow-x:auto!important;max-width:100%;display:block}
+ table{min-width:760px}
+ .formgrid{grid-template-columns:1fr!important}
+ .modalback{padding:8px!important;align-items:flex-start!important;overflow-y:auto}
+ .modal{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;margin:0!important}
+ .idcard{width:min(340px,100%)!important;padding:12px!important}
+ .idlogos img{max-width:54px!important}
+ .idname{overflow-wrap:anywhere}
+ .idfooter{gap:8px}
+ .idqr{min-width:82px;min-height:82px}
+ .mobilebar{display:flex!important}
+}
+
+
+/* Modern Navy Blue theme + user-selectable light/dark display */
+:root{color-scheme:light;--navy:#102b46;--blue:#1d527c;--gold:#e4b64b;--bg:#f3f6fa;--ink:#1d2939;--muted:#667085;--line:#e4e9f0}
+body[data-theme="dark"]{color-scheme:dark;--navy:#0a1d31;--blue:#173e60;--gold:#e4b64b;--bg:#0b1725;--ink:#e6edf5;--muted:#a8b6c7;--line:#26384b;background:var(--bg);color:var(--ink)}
+body[data-theme="dark"] .topbar,body[data-theme="dark"] .stat,body[data-theme="dark"] .panel,body[data-theme="dark"] .card,body[data-theme="dark"] .modal,body[data-theme="dark"] .login-box{background:#122338;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .role,body[data-theme="dark"] .toolbar input,body[data-theme="dark"] .toolbar select,body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea,body[data-theme="dark"] .quick button{background:#172c43;color:var(--ink);border-color:#344b63}
+body[data-theme="dark"] th{background:#1a3048;color:#c2cfdd}body[data-theme="dark"] td,body[data-theme="dark"] th{border-color:var(--line)}
+body[data-theme="dark"] .quick button{color:var(--ink)}body[data-theme="dark"] .quick small,body[data-theme="dark"] .welcome p,body[data-theme="dark"] .stat .label,body[data-theme="dark"] .stat .hint{color:var(--muted)}
+body[data-theme="dark"] .btn.secondary{background:#172c43;color:#e6edf5;border-color:#344b63}body[data-theme="dark"] .avatar{background:#29435e;color:#fff}
+body[data-theme="dark"] .login-tabs{background:#1a3048}body[data-theme="dark"] .login-tabs button{color:#c2cfdd}body[data-theme="dark"] .login-tabs button.active{background:#29435e;color:#fff}
+body[data-theme="dark"] .login-help,body[data-theme="dark"] .cadet-self{background:#172c43;color:#c2cfdd;border-color:#344b63}
+body[data-theme="dark"] .notice{background:#3a3018;border-color:#665322;color:#f2d98e}body[data-theme="dark"] .pending-box{background:#3a3018;border-color:#665322;color:#f2d98e}
+body[data-theme="dark"] .x{background:#29435e;color:#fff}body[data-theme="dark"] .tablewrap{border-color:var(--line)}
+.theme-toggle{min-width:38px;padding:7px 10px!important;font-size:16px!important}
+
+.ncc-visual-strip{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:0 0 20px}
+.ncc-visual-card{position:relative;min-height:178px;border-radius:16px;overflow:hidden;background-position:center;background-size:cover;box-shadow:0 8px 22px #102b4618}
+.ncc-visual-drill{background-image:url('https://static.pib.gov.in/WriteReadData/userfiles/image/img1JX1V.JPG');background-position:center 38%}
+.ncc-visual-parade{background-image:url('https://static.pib.gov.in/WriteReadData/Gallery/PhotoGallery/2026/Jan/T20260124201885.JPG');background-position:center 42%}
+.ncc-visual-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,51,.88),rgba(8,30,51,.18))}
+.ncc-visual-copy{position:absolute;left:20px;right:18px;bottom:18px;color:#fff;z-index:1}
+.ncc-visual-copy span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#f0d48a}
+.ncc-visual-copy h3{font-size:20px;margin:5px 0}
+.ncc-visual-copy p{font-size:12px;line-height:1.45;margin:0;max-width:390px;color:#e2edf6}
+@media(max-width:700px){.ncc-visual-strip{grid-template-columns:1fr}.ncc-visual-card{min-height:155px}.hero-banner{min-height:180px;padding:22px}.hero-banner h2{font-size:20px}}
+
+
+.directory-group{margin:18px 0 24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}.directory-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:linear-gradient(100deg,rgba(21,54,83,.10),rgba(21,54,83,.025));border-bottom:1px solid var(--line)}.directory-group-heading h4{margin:0 0 3px;color:var(--text);font-size:14px}.directory-group-heading .muted{font-size:11px}.directory-group .tablewrap{border:0;border-radius:0;margin:0}.directory-group table{margin:0}
+
+.dm-year-overview{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dm-year-overview-head,.dm-year-overview-row{display:grid;grid-template-columns:minmax(110px,1.6fr) repeat(3,minmax(36px,.55fr));align-items:center;gap:8px;padding:11px 12px}.dm-year-overview-head{background:rgba(21,54,83,.08);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.5px}.dm-year-overview-row{border-top:1px solid var(--line);font-size:12px;color:var(--text)}.dm-year-overview-row span,.dm-year-overview-row strong{text-align:center;font-variant-numeric:tabular-nums}.dm-year-overview-row strong{color:var(--accent,#1b5d8c)}.dm-directory-overview .dm-overview-row{margin-top:8px}@media(max-width:560px){.dm-year-overview-head,.dm-year-overview-row{grid-template-columns:minmax(94px,1.5fr) repeat(3,minmax(30px,.5fr));gap:4px;padding:10px 8px;font-size:11px}.dm-year-overview-head{font-size:9px}}
+/* Dashboard visual refresh based on the approved navy-blue reference */
+.dashboard-modern{display:flex;flex-direction:column;gap:22px;color:var(--text)}
+.dm-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 32px;border-radius:22px;background:linear-gradient(115deg,#102b46,#1b4263);color:#fff;min-height:136px;box-shadow:0 10px 28px rgba(16,43,70,.12)}
+.dm-eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#b8d0e5}
+.dm-welcome h2{font-size:30px;margin:8px 0 7px;color:#fff}
+.dm-welcome p{margin:0;color:#d8e5f0;font-size:15px}
+.dm-year{background:#254e70;color:#eaf2f8;border-radius:14px;padding:16px 20px;font-size:11px;letter-spacing:.5px;white-space:nowrap}
+.dm-year b{font-size:15px;margin-left:5px}
+.dm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dm-stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px 21px;min-height:112px;box-shadow:0 2px 8px rgba(16,43,70,.035)}
+.dm-stat span{display:block;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.35px}
+.dm-stat strong{display:block;color:#153653;font-size:34px;line-height:1.25;margin-top:14px}
+body[data-theme="dark"] .dm-stat strong{color:#d9eafa}
+.dm-stat small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.dm-main-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:20px;align-items:stretch}
+.dm-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;min-width:0;box-shadow:0 2px 8px rgba(16,43,70,.035)}
+.dm-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.dm-panel-title h3{font-size:19px;color:#153653;margin:0;font-weight:850;letter-spacing:.25px}
+body[data-theme="dark"] .dm-panel-title h3{color:#d9eafa}
+.dm-panel-title>span{font-size:11px;color:var(--muted)}
+.dm-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dm-action-grid button{min-height:126px;text-align:left;padding:17px 18px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--text);display:flex;flex-direction:column;align-items:flex-start;gap:7px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.dm-action-grid button:hover{transform:translateY(-2px);border-color:#8db3d1;box-shadow:0 7px 18px rgba(21,54,83,.09)}
+.dm-action-grid i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#dceaf5;color:#1d5d8c;font-size:21px;font-weight:800}
+.dm-action-grid b{font-size:11px;letter-spacing:.25px;color:var(--text)}
+.dm-action-grid small{font-size:10px;color:var(--muted)}
+.dm-parade{display:flex;flex-direction:column;align-items:flex-start}
+.dm-parade-meta{display:flex;flex-direction:column;gap:5px;margin:-4px 0 14px}
+.dm-parade-meta b{font-size:16px;color:var(--text)}
+.dm-parade-meta span,.dm-parade>small{font-size:11px;color:var(--muted)}
+.dm-qr{width:190px;height:190px;margin:4px auto 14px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;align-self:center;overflow:hidden}
+.dm-qr img,.dm-qr canvas{max-width:100%;max-height:100%}
+.dm-qr-caption{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--muted);align-self:center;margin-bottom:7px}
+.dm-qr-empty{flex-direction:column;gap:8px;color:#153653;text-align:center}
+.dm-qr-empty div{font-size:58px;color:#1d5d8c}
+.dm-qr-empty b{font-size:10px}
+.dm-qr-empty small{font-size:10px;color:#64748b;max-width:150px}
+.dm-parade>.btn{margin-top:14px}
+.dm-image-banner{position:relative;min-height:190px;border-radius:18px;overflow:hidden;background:#102b46 url("https://static.pib.gov.in/WriteReadData/userfiles/image/img1JX1V.JPG") center 38%/cover no-repeat;display:flex;align-items:flex-end}
+.dm-image-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,31,51,.92),rgba(9,31,51,.42) 58%,rgba(9,31,51,.08))}
+.dm-image-copy{position:relative;z-index:1;padding:25px 30px;color:#fff;max-width:650px}
+.dm-image-copy span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#d9e8f4}
+.dm-image-copy h3{font-size:24px;margin:8px 0;color:#fff}
+.dm-image-copy p{font-size:13px;margin:0;color:#e3edf5}
+.dm-lower-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.dm-list-row{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.dm-list-row:last-child{border-bottom:0}
+.dm-list-row b{font-size:12px}
+.dm-list-row small{font-size:10px;color:var(--muted)}
+.dm-overview-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.dm-overview-row b{color:var(--text)}
+.dm-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.35px}
+.dm-footer img{width:36px;height:40px;object-fit:contain}
+@media(max-width:1000px){.dm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-main-grid{grid-template-columns:1fr}.dm-parade{align-items:stretch}.dm-qr,.dm-qr-caption{align-self:center}.dm-lower-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.dm-welcome{padding:21px;align-items:flex-start;flex-direction:column}.dm-welcome h2{font-size:24px}.dm-year{padding:11px 14px}.dm-stats{gap:10px}.dm-stat{padding:15px;min-height:98px}.dm-stat strong{font-size:28px}.dm-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dm-action-grid button{min-height:116px;padding:13px}.dm-panel{padding:17px}.dm-panel-title h3{font-size:16px}.dm-image-banner{min-height:175px}.dm-image-copy{padding:20px}.dm-image-copy h3{font-size:19px}.dm-footer{font-size:8px}.dm-footer img{width:28px;height:32px}}
+
+/* V10 premium visual system — consistent styling across every module */
+:root{--panel:#ffffff;--soft:#f2f6fa;--text:#18334d;--accent:#1d5d8c;--shadow:0 12px 32px rgba(16,43,70,.075)}
+body{background:radial-gradient(ellipse at 90% 0%,rgba(210,226,240,.45),transparent 36%),var(--bg);letter-spacing:.005em}
+.sidebar{background:linear-gradient(180deg,#0d2740 0%,#153b5b 58%,#102b46 100%);box-shadow:8px 0 28px rgba(9,31,51,.10)}
+.brand{padding:8px 8px 22px}.brand strong{letter-spacing:.045em}.nav{gap:7px}.nav button{border:1px solid transparent;transition:background .18s,border-color .18s,transform .18s}.nav button:hover{transform:translateX(2px);border-color:#ffffff22}.nav button.active{background:linear-gradient(100deg,#ffffff25,#ffffff0c);border-color:#ffffff25;box-shadow:inset 3px 0 #e4b64b}
+.topbar{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 3px 16px rgba(16,43,70,.035)}
+.content{padding-top:28px}.stat,.panel,.card,.dm-panel,.dm-stat{box-shadow:var(--shadow);border-color:#dce6ef;transition:box-shadow .2s,border-color .2s,transform .2s}.panel,.card{border-radius:16px}.panel h3,.dm-panel-title h3{letter-spacing:.035em}
+.btn{background:linear-gradient(135deg,#153b5b,#1d5d8c);box-shadow:0 4px 10px rgba(21,59,91,.12);transition:transform .16s,box-shadow .16s}.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(21,59,91,.18)}.btn.secondary{box-shadow:none}.btn.gold{background:linear-gradient(135deg,#e4b64b,#f0cf79)}
+.toolbar input,.toolbar select,.field input,.field select,.field textarea{border-color:#d6e1eb;border-radius:10px;min-height:40px;transition:border-color .15s,box-shadow .15s}.toolbar input:focus,.toolbar select:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#4b86b2;box-shadow:0 0 0 3px rgba(49,112,158,.13)}
+.tablewrap{box-shadow:0 5px 18px rgba(16,43,70,.035)}table{font-size:12px}th{background:#edf3f8;color:#24445f;text-transform:uppercase;font-size:10px;letter-spacing:.055em}td,th{padding:12px 11px}tbody tr:nth-child(even){background:#f9fbfd}tbody tr:hover{background:#edf5fb}
+.pill{letter-spacing:.02em}.modal{border:1px solid #dce6ef;box-shadow:0 24px 70px rgba(7,25,42,.24)}.notice,.pending-box{border-radius:12px}
+.dm-welcome{background:linear-gradient(115deg,#0d2740,#1b5279 72%,#27688e);box-shadow:0 15px 34px rgba(16,43,70,.18)}.dm-stat:hover,.dm-panel:hover{border-color:#b8ccdc;box-shadow:0 16px 34px rgba(16,43,70,.10)}.dm-action-grid button{background:linear-gradient(145deg,#f8fbfd,#edf3f8);border-color:#d9e4ed}.dm-action-grid button:hover{background:#fff}.dm-action-grid i{background:linear-gradient(145deg,#e2eff8,#cfe1ef);box-shadow:inset 0 0 0 1px #d2e3ef}
+.module-photo-rail{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin:0 0 22px}.module-photo-rail a{position:relative;display:block;min-height:154px;border-radius:16px;overflow:hidden;background:#102b46;box-shadow:0 10px 24px rgba(16,43,70,.13);text-decoration:none;color:#fff}.module-photo-rail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}.module-photo-rail a:hover img{transform:scale(1.035)}.module-photo-rail a:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,25,42,.9),rgba(7,25,42,.18))}.module-photo-rail span{position:absolute;z-index:1;left:18px;right:14px;bottom:16px;display:flex;flex-direction:column;gap:5px}.module-photo-rail small{font-size:9px;letter-spacing:1.1px;font-weight:800;color:#f0d48a}.module-photo-rail b{font-size:18px}.module-photo-rail em{font-size:9px;color:#d7e5ef;font-style:normal}
+.dm-image-banner{background-image:url("https://static.pib.gov.in/WriteReadData/userfiles/image/img1JX1V.JPG")}
+body[data-theme="dark"]{--panel:#122338;--soft:#172c43;--text:#e6edf5;--accent:#8fc0e3;--shadow:0 12px 30px rgba(0,0,0,.18)}
+body[data-theme="dark"] .topbar{background:rgba(18,35,56,.95)}body[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#07182a,#102b46)}body[data-theme="dark"] .stat,body[data-theme="dark"] .panel,body[data-theme="dark"] .card,body[data-theme="dark"] .dm-panel,body[data-theme="dark"] .dm-stat{background:var(--panel);border-color:#2a4057;box-shadow:var(--shadow)}body[data-theme="dark"] .dm-action-grid button{background:linear-gradient(145deg,#172c43,#1b354f);border-color:#344b63}body[data-theme="dark"] .dm-action-grid i{background:#294761;color:#c8e3f6}body[data-theme="dark"] th{background:#1b354f;color:#d0deeb}body[data-theme="dark"] tbody tr:nth-child(even){background:#14283d}body[data-theme="dark"] tbody tr:hover{background:#1b3852}body[data-theme="dark"] .module-photo-rail a{box-shadow:0 12px 30px #0005}body[data-theme="dark"] .toolbar input,body[data-theme="dark"] .toolbar select,body[data-theme="dark"] .field input,body[data-theme="dark"] .field select,body[data-theme="dark"] .field textarea{background:#172c43;color:#e6edf5;border-color:#344b63}body[data-theme="dark"] .directory-group{background:var(--panel)}body[data-theme="dark"] .directory-group-heading{background:linear-gradient(100deg,#203d58,#172c43)}
+@media(max-width:700px){.module-photo-rail{grid-template-columns:1fr}.module-photo-rail a{min-height:138px}.content{padding-top:18px}.nav button:hover{transform:none}}
+
+/* Approved NCC hero treatment: photographic welcome panel with readable overlay */
+.dm-welcome{
+ position:relative;isolation:isolate;overflow:hidden;min-height:190px;
+ background:linear-gradient(90deg,rgba(7,27,46,.96) 0%,rgba(13,48,76,.88) 48%,rgba(13,48,76,.35) 100%),url('assets/ncc-parade.jpg') center 42%/cover no-repeat;
+ border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 36px rgba(9,31,51,.22)
+}
+.dm-welcome:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,rgba(5,22,38,.22),transparent 65%)}
+.dm-welcome>div:first-child{max-width: min(72%,760px);position:relative;z-index:1}
+.dm-welcome .dm-eyebrow{color:#f0d48a;text-shadow:0 1px 5px #061a2b}
+.dm-welcome h2{font-size:clamp(25px,3vw,36px);letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.28)}
+.dm-welcome p{font-size:clamp(13px,1.35vw,16px);text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.dm-welcome .dm-year{position:relative;z-index:1;flex-shrink:0;background:rgba(7,28,47,.76);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 22px rgba(0,0,0,.14);backdrop-filter:blur(8px)}
+.module-photo-rail a{border:1px solid rgba(255,255,255,.16)}
+.module-photo-rail a:after{background:linear-gradient(90deg,rgba(7,25,42,.92),rgba(7,25,42,.28) 75%,rgba(7,25,42,.12))}
+.module-photo-rail small{color:#f4d88f}
+@media(max-width:640px){.dm-welcome{min-height:220px;background-position:58% center;padding:22px}.dm-welcome>div:first-child{max-width:100%}.dm-welcome .dm-year{align-self:flex-start}.dm-welcome h2{font-size:25px}}
+body[data-theme="dark"] .dm-welcome{border-color:#35536c}
+
+/* Official RDC 2026 photo links only; no additional Resources module */
+.ncc-resource-feature{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 30px;background:linear-gradient(115deg,#102b46,#1b4a70);color:#fff;border:0;overflow:hidden}.ncc-resource-feature h2{font-size:25px;margin:10px 0 6px}.ncc-resource-feature p{color:#d7e4ef;max-width:680px}.ncc-resource-crest{font-size:64px;opacity:.9;padding:10px 24px}.ncc-resource-section{margin-top:22px}.ncc-resource-section .panelhead{margin-bottom:12px}.ncc-resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ncc-resource-card{display:flex;gap:15px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;min-height:122px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}.ncc-resource-card:hover{transform:translateY(-2px);border-color:#6b9fc5}.ncc-resource-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:13px;background:#e4eff8;font-size:23px}.ncc-resource-copy{display:flex;flex-direction:column;gap:6px}.ncc-resource-copy b{font-size:15px;color:var(--ink)}.ncc-resource-copy small{font-size:12px;line-height:1.5;color:var(--muted)}.ncc-resource-copy em{font-style:normal;font-size:11px;font-weight:800;color:#2877a8;margin-top:3px}.ncc-resource-note{font-size:11px;margin-top:18px}@media(max-width:700px){.ncc-resource-grid{grid-template-columns:1fr}.ncc-resource-feature{padding:20px;min-height:150px}.ncc-resource-feature h2{font-size:21px}.ncc-resource-crest{font-size:44px;padding:0}.ncc-resource-card{min-height:unset;padding:15px}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body><div class="app">
+<aside class="sidebar"><div class="brand"><div class="crest logo"><img src="assets/ncc-logo.png" alt="National Cadet Corps emblem"></div><img class="institution-logo" src="assets/naipunnya-institution-logo.jpg" alt="Naipunnya School of Management institutional logo"><div><strong>NAIPUNNYA NCC<br>MANAGEMENT</strong><small>NCC CADET MANAGEMENT SYSTEM</small></div></div>
+<nav class="nav" id="nav">
+<button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
+<button data-page="cadets"><span class="ico">♙</span>Cadet Directory</button>
+<button data-page="bulk"><span class="ico">⇧</span>Bulk Import & Login</button>
+<button data-page="attendance"><span class="ico">✓</span>Attendance</button>
+<button data-page="camps"><span class="ico">⚑</span>Camp Management</button>
+<button data-page="ranks"><span class="ico">★</span>Ranks & Certificates</button>
+<button data-page="reports"><span class="ico">▤</span>Reports & ID Cards</button>
+<button data-page="notifications"><span class="ico">♢</span>Notifications</button>
+<button data-page="verification"><span class="ico">✓</span>Verification Queue</button>
+</nav><div class="sidefoot">Naipunnya School of Management<br>Cherthala · NCC Unit</div></aside>
+<main class="main"><header class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="role" id="userRole">ANO</span><button class="btn secondary theme-toggle" id="themeToggle" title="Switch light/dark mode" aria-label="Switch light/dark mode" onclick="toggleTheme()">☾</button><button class="btn secondary" style="padding:7px 10px" onclick="refreshDashboard()">↻ Refresh data</button><button class="btn secondary" style="padding:7px 10px" onclick="logout()">Logout</button><div class="avatar" id="avatar">AN</div></div></header>
+<div class="content" id="view"></div></main>
+<nav class="mobilebar" id="mobileNav"><button data-page="dashboard"><span>▦</span>Home</button><button data-page="cadets"><span>♙</span>Cadets</button><button data-page="attendance"><span>✓</span>Attend</button><button data-page="camps"><span>⚑</span>Camps</button><button data-page="reports"><span>▤</span>Reports</button></nav>
+</div>
+
+<div class="login-screen" id="loginScreen">
+ <div class="login-box">
+  <div class="login-brand"><div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:12px"><div class="crest logo"><img src="assets/ncc-logo.png" alt="National Cadet Corps emblem"></div><img src="assets/naipunnya-institution-logo.jpg" alt="Naipunnya School of Management logo" style="width:68px;height:78px;object-fit:contain;border:1px solid #e4b64b;border-radius:10px;padding:3px;background:#fff"></div><h2>NAIPUNNYA NCC MANAGEMENT</h2><p>Naipunnya School of Management, Cherthala</p></div>
+  <div class="login-tabs"><button id="anoTab" class="active" onclick="chooseLogin('ANO')">ANO LOGIN</button><button id="cadetTab" onclick="chooseLogin('Cadet')">CADET LOGIN</button></div>
+  <form onsubmit="doLogin(event)">
+   <div class="field"><label id="loginIdLabel">ANO Login ID</label><input id="loginId" type="text" required placeholder="Enter ANO login ID" autocomplete="username" autocapitalize="characters" spellcheck="false"></div>
+   <div class="field"><label>Password</label><input id="loginPassword" type="password" required placeholder="Enter password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div>
+   <div id="cadetRegistration" class="login-help" style="display:none">Cadets must use their full Regimental Number as Login ID. Initial password: NCC123. On first login, changing the password is mandatory. Cadets can enter or update only their own permitted profile details. They cannot edit attendance, camps, ranks or other cadets' records.</div>
+   <div id="anoLoginHelp" class="login-help">ANO has administrative access to register cadets, verify details, manage attendance, camps, ranks, certificates and reports.</div>
+   <button class="btn" style="width:100%;margin-top:16px">Login</button>
+  </form>
+  <div class="login-help"><b>Prototype note:</b> Login screen is a front-end demonstration. Real password authentication and protected accounts must be configured in the secure cloud version before real cadet data is entered.</div>
+ </div>
+</div>
+
+<div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Add record</h3><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const KEY='naipunnya_ncc_v1';
+
+// Keep ordinary text entry and saved form text in uppercase. Never transform passwords or email addresses.
+document.addEventListener('input',function(ev){
+ const el=ev.target;
+ if(!el || !['INPUT','TEXTAREA'].includes(el.tagName)) return;
+ const type=(el.type||'').toLowerCase(), name=(el.name||'').toLowerCase(), id=(el.id||'').toLowerCase();
+ if(type==='password'||type==='email'||name.includes('email')||id.includes('email')) return;
+ if(type==='file'||type==='date'||type==='number'||type==='checkbox'||type==='radio') return;
+ const a=el.selectionStart,b=el.selectionEnd,upper=el.value.toLocaleUpperCase();
+ if(el.value!==upper){el.value=upper;try{el.setSelectionRange(a,b)}catch(e){}}
+},true);
+
+document.addEventListener('change',function(ev){
+ const el=ev.target;
+ if(el && (el.id==='newCadetPhoto'||el.id==='newCadetCamera') && el.files && el.files[0]){
+   const preview=document.getElementById('newCadetPhotoPreview');
+   if(preview){preview.src=URL.createObjectURL(el.files[0]);preview.style.display='block';}
+ }
+},true);
+
+const seed={cadets:[{"id": "KL2026SDIA3100436", "name": "MADHAV R PILLAI", "reg": "KL2026SDIA3100436", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100437", "name": "ABHINAV SHANOJ", "reg": "KL2026SDIA3100437", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100438", "name": "JOHNSON A G", "reg": "KL2026SDIA3100438", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100439", "name": "ABHINAV K R", "reg": "KL2026SDIA3100439", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100440", "name": "SONU THOMAS", "reg": "KL2026SDIA3100440", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100441", "name": "AJAY SHIBU KRISHNA", "reg": "KL2026SDIA3100441", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100442", "name": "JISHNU MG", "reg": "KL2026SDIA3100442", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100443", "name": "FAYAS NAZEER", "reg": "KL2026SDIA3100443", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100596", "name": "ARJUN S", "reg": "KL2026SDIA3100596", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100597", "name": "ALAN XAVIER", "reg": "KL2026SDIA3100597", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 4, "currentCamp": 0, "currentAbsent": 6, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100598", "name": "KARTHIK G", "reg": "KL2026SDIA3100598", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100660", "name": "DEEPU D", "reg": "KL2026SDIA3100660", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100661", "name": "VISHNU T S", "reg": "KL2026SDIA3100661", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100663", "name": "MANUDEVAN T D", "reg": "KL2026SDIA3100663", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100664", "name": "ARJUN R", "reg": "KL2026SDIA3100664", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100666", "name": "JOSE PAUL", "reg": "KL2026SDIA3100666", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SDIA3100669", "name": "SANDEEP SATHEESH", "reg": "KL2026SDIA3100669", "wing": "SD", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100431", "name": "ANN MARIA FRANCIS", "reg": "KL2026SWIA3100431", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 4, "currentCamp": 0, "currentAbsent": 6, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100433", "name": "S SREELAKSHMI", "reg": "KL2026SWIA3100433", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100434", "name": "DEVIKA K MURALI", "reg": "KL2026SWIA3100434", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100435", "name": "ANSILA FATHIMA", "reg": "KL2026SWIA3100435", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100595", "name": "SIVANANDA", "reg": "KL2026SWIA3100595", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100659", "name": "AINGEL MARY JOY", "reg": "KL2026SWIA3100659", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 6, "currentCamp": 0, "currentAbsent": 4, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100662", "name": "FATHIMA NOURIN", "reg": "KL2026SWIA3100662", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 8, "currentCamp": 0, "currentAbsent": 2, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100668", "name": "VYGA SHAN", "reg": "KL2026SWIA3100668", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 4, "currentCamp": 0, "currentAbsent": 6, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100670", "name": "DEVANANDA M", "reg": "KL2026SWIA3100670", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 10, "currentCamp": 0, "currentAbsent": 0, "loginPassword": "NCC123"}, {"id": "KL2026SWIA3100683", "name": "ALEENA ANTONY", "reg": "KL2026SWIA3100683", "wing": "SW", "year": "First Year", "enrolmentDate": "10-07-2026", "cohortStartDate": "10-07-2026", "rank": "CDT", "phone": "", "blood": "", "enrol": "Verified", "cert": "Not started", "currentPresent": 4, "currentCamp": 0, "currentAbsent": 6, "loginPassword": "NCC123"}],
+attendance:[],camps:[{id:'CAMP001',name:'Annual Training Camp (ATC)',venue:'To be updated',start:'2026-12-10',end:'2026-12-19',type:'ATC',status:'Planned'}],
+notices:[{title:'Welcome to Naipunnya NCC Management System',body:'This is a demonstration notice. Replace sample records with verified unit information.',date:new Date().toISOString().slice(0,10)}]};
+let db=load(),page='dashboard';
+
+// Modern Navy Blue theme: light by default, with a persistent light/dark toggle.
+function applyTheme(mode){const dark=mode==='dark';document.body.dataset.theme=dark?'dark':'light';const b=document.getElementById('themeToggle');if(b){b.textContent=dark?'☀':'☾';b.title=dark?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',b.title)}localStorage.setItem('ncc_display_theme',dark?'dark':'light')}
+function toggleTheme(){applyTheme(document.body.dataset.theme==='dark'?'light':'dark')}
+
+// Verified cadets start with NCC123 until they explicitly change it after first login.
+(db.cadets||[]).forEach(c=>{
+ if(['Verified','Approved'].includes(String(c.enrol||'').trim()) && c.passwordChanged!==true){
+   c.loginPassword='NCC123';c.passwordChanged=false;c.mustChangePassword=true;c.hasLogin=true;
+ }
+});
+save();
+refreshCadetYears();
+// New cadet records remain provisional until the ANO verifies them.
+(db.cadets||[]).forEach(c=>{if(!c.enrol || c.enrol==='Pending') c.enrol='Not Verified';});
+const officialRoster=seed.cadets;
+if(db.rosterVersion!==6){
+ const previous=new Map((db.cadets||[]).map(c=>[c.id,c]));
+ db.cadets=officialRoster.map(r=>({...r,...(previous.get(r.id)||{}),
+   id:r.id,name:r.name,reg:r.reg,wing:r.wing,rank:r.rank,year:r.year,
+   currentPresent:r.currentPresent,currentCamp:r.currentCamp,currentAbsent:r.currentAbsent,
+   loginPassword:(previous.get(r.id)||{}).loginPassword||r.loginPassword}));
+ db.rosterVersion=6; save();
+}
+// Confirmed official enrolment date supplied for this 27-cadet roster.
+// Apply only to matching NCC IDs; preserve all other cadet fields and attendance records.
+(db.cadets||[]).forEach(c=>{if(officialRoster.some(r=>r.id===c.id)){c.enrolmentDate='10-07-2026';c.cohortStartDate='10-07-2026';c.year=academicYearFor(c);}});
+save();
+
+let selectedCadetIds = [];
+
+function cohortStartYear(c){
+  const d=c.enrolmentDate||c.cohortStartDate;
+  if(d && /^\d{4}-\d{2}-\d{2}$/.test(d)) return Number(d.slice(0,4));
+  const m=String(c.id||'').match(/KL(20\d{2})/); return m?Number(m[1]):2026;
+}
+function parseOfficialEnrolmentDate(raw){
+  if(!raw) return null;
+  const s=String(raw).trim();
+  let y,m,d,match;
+  if((match=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){y=+match[1];m=+match[2];d=+match[3];}
+  else if((match=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))){d=+match[1];m=+match[2];y=+match[3];}
+  else return null;
+  const date=new Date(y,m-1,d);
+  return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d ? date : null;
+}
+function academicYearFor(c, at=new Date()){
+  const enrolled=parseOfficialEnrolmentDate(c.enrolmentDate||c.cohortStartDate||'');
+  if(!enrolled) return 'Enrolment Date Required';
+  const now=new Date(at.getFullYear(),at.getMonth(),at.getDate());
+  if(now<enrolled) return 'Not Started';
+  // NCC training year runs from 1 June to 31 May.
+  // The enrolment date identifies the cadet's first 1-June-to-31-May cycle.
+  // On each following 1 June, the cadet advances one training year.
+  const enrolmentCycleStartYear = enrolled.getMonth()>=5 ? enrolled.getFullYear() : enrolled.getFullYear()-1;
+  const currentCycleStartYear = now.getMonth()>=5 ? now.getFullYear() : now.getFullYear()-1;
+  const completedCycles = currentCycleStartYear - enrolmentCycleStartYear;
+  if(completedCycles<=0) return 'First Year';
+  if(completedCycles===1) return 'Second Year';
+  if(completedCycles===2) return 'Third Year';
+  return 'Course Completed';
+}
+function formatEnrolmentDate(raw){
+  const d=parseOfficialEnrolmentDate(raw);
+  if(!d) return raw||'Not entered';
+  return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+}
+function isCompletedCadet(c){return academicYearFor(c)==='Course Completed'||c.accountStatus==='Disabled';}
+function refreshCadetYears(){
+  (db.cadets||[]).forEach(c=>{if(!c.enrolmentDate&&c.cohortStartDate)c.enrolmentDate=c.cohortStartDate;c.year=academicYearFor(c);if(c.year==='Course Completed')c.accountStatus='Completed';});
+}
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){return JSON.parse(JSON.stringify(seed))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function attendanceCounts(id){const c=db.cadets.find(x=>x.id===id)||{};const rows=db.attendance.filter(a=>a.cadetId===id);const legacyP=Number(c.currentPresent||0),legacyA=Number(c.currentAbsent||0),legacyC=Number(c.currentCamp||0);return {present:legacyP+rows.filter(a=>a.status==='Present').length,absent:legacyA+rows.filter(a=>a.status==='Absent').length,camp:legacyC+(c.campRecords||[]).filter(x=>x.status==='Verified').length,total:legacyP+legacyA+legacyC+rows.filter(a=>['Present','Absent','Camp'].includes(a.status)).length,records:rows.length}}
+function pct(id){const n=attendanceCounts(id),total=n.present+n.absent;return total?Math.round(n.present/total*100):0}
+function eligible(id){return pct(id)>=76}
+function setPage(p){
+ if(currentUser && currentUser.role==='Cadet' && ['ranks','bulk','verification'].includes(p)){p='dashboard'}
+ page=p;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('pageTitle').textContent=({dashboard:'Dashboard',cadets:'Cadet Directory',attendance:'Attendance Management',camps:'Camp Management',ranks:'Ranks & Certificates',reports:'Reports & ID Cards',notifications:'Notifications',verification:'Verification Queue',bulk:'Bulk Import & Cadet Login'})[p];render()}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+
+let currentUser=null, loginMode='ANO';
+// Prototype-only cross-tab refresh. Production uses Supabase Realtime for different devices.
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{db=JSON.parse(e.newValue);if(currentUser)render()}catch(_){}}});
+// Login ID is always uppercase; password input remains case-sensitive and unchanged.
+document.getElementById('loginId').addEventListener('input',function(){
+ const start=this.selectionStart,end=this.selectionEnd;
+ const upper=this.value.toLocaleUpperCase();
+ if(this.value!==upper){this.value=upper;try{this.setSelectionRange(start,end)}catch(_){}}
+});
+function chooseLogin(mode){
+ loginMode=mode;
+ document.getElementById('anoTab').classList.toggle('active',mode==='ANO');
+ document.getElementById('cadetTab').classList.toggle('active',mode==='Cadet');
+ document.getElementById('loginIdLabel').textContent=mode==='ANO'?'ANO Login ID':'Cadet NCC Login ID';
+ document.getElementById('loginId').placeholder=mode==='ANO'?'Enter ANO login ID':'Enter full Regimental Number';
+ document.getElementById('cadetRegistration').style.display=mode==='Cadet'?'block':'none';
+ document.getElementById('anoLoginHelp').style.display=mode==='ANO'?'block':'none';
+}
+function doLogin(e){
+ e.preventDefault();
+ const id=document.getElementById('loginId').value.trim();
+ const pass=document.getElementById('loginPassword').value;
+ if(loginMode==='ANO'){
+   if(id.toUpperCase()!=='ANO' || pass!=='ANO123'){alert('Invalid ANO demo login. For this prototype use Login ID: ANO and Password: ANO123.');return}
+   currentUser={role:'ANO',id:'ANO'};enterApp();
+ } else {
+   const enteredId=String(id||'').trim().replace(/\s+/g,'').toUpperCase();
+   const enteredPassword=String(pass||''); // Passwords are case-sensitive: preserve every character exactly.
+   const cadet=db.cadets.find(c=>String(c.id||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId||String(c.reg||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId);
+   if(!cadet || !['Verified','Approved'].includes(String(cadet.enrol||'').trim()) || enteredPassword!==String(cadet.loginPassword||'NCC123')){alert('Login failed. Check the full Regimental Number and password. For first login use NCC123.');return}
+   if(cadet.accountStatus==='Disabled' || cadet.year==='Course Completed'){alert('Your NCC training is completed. Contact ANO if you need your record reactivated.');return}
+   currentUser={role:'Cadet',id:cadet.id};if(cadet.passwordChanged!==true || cadet.mustChangePassword===true){cadet.mustChangePassword=true;save();showForcedPasswordChange(cadet);return}enterApp();
+ }
+}
+function showForcedPasswordChange(c){document.getElementById('loginScreen').style.display='none';openModal('Change temporary password before continuing',`<p class="notice">ANO has issued or reset your password. You must create a new password before using the cadet system.</p><form onsubmit="completeForcedPassword(event,'${esc(c.id)}')"><div class="field"><label>New password</label><input name="newPassword" type="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input name="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></div><div class="actions"><button class="btn">Save password and continue</button></div></form>`)}
+function completeForcedPassword(e,id){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===id);if(!c)return;if(f.newPassword!==f.confirmPassword||f.newPassword.length<8){alert('Passwords must match and contain at least 8 characters.');return}c.loginPassword=f.newPassword;c.passwordChanged=true;c.mustChangePassword=false;save();closeModal();currentUser={role:'Cadet',id};enterApp()}
+function enterApp(){
+ document.getElementById('loginScreen').style.display='none';
+ document.getElementById('userRole').textContent=currentUser.role;
+ document.getElementById('avatar').textContent=currentUser.role==='ANO'?'AN':(db.cadets.find(c=>c.id===currentUser.id)?.name||'C').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ if(currentUser.role==='Cadet'){document.querySelectorAll('#nav button').forEach(b=>b.style.display=['dashboard','cadets','attendance','camps','reports','notifications'].includes(b.dataset.page)?'block':'none');document.querySelectorAll('#mobileNav button').forEach(b=>b.style.display=['dashboard','cadets','attendance','camps','reports'].includes(b.dataset.page)?'block':'none');}
+ else {document.querySelectorAll('#nav button,#mobileNav button').forEach(b=>b.style.display='');}
+ setPage('dashboard');
+}
+function logout(){currentUser=null;document.getElementById('loginScreen').style.display='flex';document.getElementById('loginId').value='';document.getElementById('loginPassword').value='';chooseLogin('ANO');}
+
+function render(){refreshCadetYears();refreshCadetYears();finalizeExpiredParades();save();let v=document.getElementById('view');({dashboard:dashboard,cadets:cadets,bulk:bulkImport,attendance:attendance,camps:camps,ranks:ranks,reports:reports,notifications:notifications,verification:verification}[page]||dashboard)();addModulePhotoRail()}
+function addModulePhotoRail(){
+ const view=document.getElementById('view');if(!view||document.body.classList.contains('public-id-mode'))return;
+ view.querySelector('.module-photo-rail')?.remove();
+ const rail=document.createElement('section');rail.className='module-photo-rail';
+ rail.innerHTML=`<a class="module-photo-main" href="https://www.nccindia.gov.in/login" target="_blank" rel="noopener noreferrer"><img src="https://static.pib.gov.in/WriteReadData/userfiles/image/img1JX1V.JPG" alt="Official NCC Republic Day Camp 2026, Delhi Cantt"><span><small>OFFICIAL NCC WEBSITE</small><b>National Cadet Corps – India</b><em>Visit NCC India ↗</em></span></a><a class="module-photo-side" href="https://indiancc.mygov.in/" target="_blank" rel="noopener noreferrer"><img src="https://static.pib.gov.in/WriteReadData/Gallery/PhotoGallery/2026/Jan/T20260124201885.JPG" alt="NCC cadets presenting the Guard of Honour at Republic Day Camp 2026"><span><small>NCC COMMUNITY ON MYGOV</small><b>Explore NCC on MyGov</b><em>Visit India NCC MyGov ↗</em></span></a>`;
+ if(page==='dashboard'){const welcome=view.querySelector('.dm-welcome');if(welcome)welcome.insertAdjacentElement('afterend',rail);else view.prepend(rail)}else{view.prepend(rail)}
+}
+
+function heroBanner(){return `<div class="hero-banner"><h2>DISCIPLINE · UNITY · SERVICE</h2><p>Naipunnya School of Management, Cherthala · National Cadet Corps</p><svg class="hero-mark" viewBox="0 0 260 150" aria-label="Decorative cadet parade illustration"><g fill="none" stroke="#f5d78c" stroke-width="3" opacity=".9"><path d="M15 130h230M30 130V38h42v92M188 130V38h42v92M20 38h62M178 38h62"/></g><g fill="#e8f1f7"><circle cx="112" cy="40" r="13"/><path d="M96 58h32l10 48h-52z"/><path d="M96 66 75 99l7 4 25-27M128 66l20 27 7-4-18-32"/><path d="M101 105 91 130h12l12-23M121 105l10 25h12l-13-28"/></g><g fill="#e4b64b"><path d="M91 29q21-22 42 0v5H91z"/><path d="M149 42h29v42h-29z"/><path d="M149 42h29v14h-29z" fill="#f3f6fa"/><path d="M149 56h29v14h-29z" fill="#16865b"/></g><g fill="#d8e7f1"><circle cx="53" cy="83" r="9"/><path d="M43 95h20l7 35H36z"/><circle cx="204" cy="83" r="9"/><path d="M194 95h20l7 35h-34z"/></g></svg></div>`}
+function trainingYearLabel(at=new Date()){
+ const startYear=at.getMonth()>=5?at.getFullYear():at.getFullYear()-1;
+ return `${startYear}–${String(startYear+1).slice(-2)}`;
+}
+function updateDashboardTrainingYear(){
+ const el=document.getElementById('dashboardTrainingYear');
+ if(el) el.textContent=trainingYearLabel();
+}
+// Re-check periodically and when the app becomes visible so the label rolls over on 1 June.
+if(!window.__nccTrainingYearRefresh){
+ window.__nccTrainingYearRefresh=true;
+ setInterval(updateDashboardTrainingYear,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDashboardTrainingYear()});
+}
+function dashboard(){
+ if(currentUser && currentUser.role==='Cadet'){cadetHome();return}
+ const verified=db.cadets.filter(c=>c.enrol==='Verified'),pending=db.cadets.filter(c=>c.enrol!=='Verified');
+ const total=verified.length, presentToday=db.activeParade?db.attendance.filter(a=>a.paradeId===db.activeParade.id&&a.status==='Present').length:'—';
+ const absentToday=db.activeParade?db.attendance.filter(a=>a.paradeId===db.activeParade.id&&a.status==='Absent').length:'—';
+ const activeCamps=db.camps.filter(c=>!c.end||new Date(c.end)>=new Date()).length;
+ const logoNcc='assets/ncc-logo.png', logoCollege='assets/naipunnya-institution-logo.jpg';
+ document.getElementById('view').innerHTML=`
+ <div class="dashboard-modern">
+  <section class="dm-welcome">
+   <div><span class="dm-eyebrow">NAIPUNNYA SCHOOL OF MANAGEMENT · CHERTHALA</span><h2>Welcome, ${esc(currentUser?.name||'ANO')}</h2><p>Manage cadets, attendance, camps and NCC activities</p></div>
+   <div class="dm-year">TRAINING YEAR <b id="dashboardTrainingYear">${trainingYearLabel()}</b></div>
+  </section>
+  <section class="dm-stats">
+   <article class="dm-stat"><span>TOTAL CADETS</span><strong>${total}</strong><small>Officially verified</small></article>
+   <article class="dm-stat"><span>PRESENT TODAY</span><strong>${presentToday}</strong><small>${db.activeParade?'Active parade attendance':'No active parade'}</small></article>
+   <article class="dm-stat"><span>ABSENT TODAY</span><strong>${absentToday}</strong><small>${db.activeParade?'Active parade attendance':'No active parade'}</small></article>
+   <article class="dm-stat"><span>ACTIVE CAMPS</span><strong>${activeCamps}</strong><small>${db.camps.length} total camp records</small></article>
+  </section>
+  <div class="dm-main-grid">
+   <section class="dm-panel dm-actions"><div class="dm-panel-title"><h3>QUICK ACTIONS</h3><span>Common tasks</span></div>
+    <div class="dm-action-grid">
+     <button onclick="openCadet()"><i>＋</i><b>ADD CADET</b><small>Create a cadet profile</small></button>
+     <button onclick="setPage('attendance')"><i>✓</i><b>MARK ATTENDANCE</b><small>Manual or QR attendance</small></button>
+     <button onclick="setPage('attendance')"><i>▦</i><b>GENERATE PARADE QR</b><small>Create or manage parade QR</small></button>
+     <button onclick="setPage('reports')"><i>▤</i><b>VIEW REPORTS</b><small>Attendance and cadet reports</small></button>
+     <button onclick="setPage('camps')"><i>♧</i><b>MANAGE CAMPS</b><small>Plan and review camps</small></button>
+     <button onclick="setPage('notifications')"><i>✉</i><b>PUBLISH NOTICE</b><small>Share NCC announcements</small></button>
+    </div>
+   </section>
+   <section class="dm-panel dm-parade"><div class="dm-panel-title"><h3>PARADE MANAGEMENT</h3></div>
+    ${db.activeParade?`<div class="dm-parade-meta"><b>Active Parade · ${esc(db.activeParade.paradeNo)}</b><span>${esc(db.activeParade.date)}</span></div><div id="dashboardParadeQr" class="dm-qr"></div><div class="dm-qr-caption">SCAN TO MARK ATTENDANCE</div><small>Attendance closes at 11:59 PM on the parade date.</small><button class="btn secondary" onclick="setPage('attendance')">OPEN ATTENDANCE</button>`:
+    `<div class="dm-parade-meta"><b>Today's Parade</b><span>No active parade</span></div><div class="dm-qr dm-qr-empty"><div>▦</div><b>PARADE QR NOT GENERATED</b><small>Create a parade to generate its attendance QR code.</small></div><button class="btn secondary" onclick="setPage('attendance')">CREATE / MANAGE PARADE</button>`}
+   </section>
+  </div>
+  <section class="dm-image-banner"><div class="dm-image-overlay"></div><div class="dm-image-copy"><span>DISCIPLINE · UNITY · SERVICE</span><h3>Stronger Together. Always Ready to Serve.</h3><p>Building leadership, confidence and teamwork through NCC training.</p></div></section>
+  <div class="dm-lower-grid">
+   <section class="dm-panel"><div class="dm-panel-title"><h3>UPCOMING CAMPS</h3><button class="btn secondary" onclick="setPage('camps')">VIEW ALL</button></div>${db.camps.slice(0,3).map(c=>`<div class="dm-list-row"><b>${esc(c.name)}</b><small>${esc(c.type||'NCC Camp')} · ${esc(c.start||'Date not set')} to ${esc(c.end||'')}</small></div>`).join('')||'<div class="empty">No camps added yet.</div>'}</section>
+   <section class="dm-panel dm-directory-overview"><div class="dm-panel-title"><h3>DIRECTORY OVERVIEW</h3><button class="btn secondary" onclick="setPage('cadets')">OPEN DIRECTORY</button></div><div class="dm-overview-row"><span>Verified cadets</span><b>${verified.length}</b></div><div class="dm-overview-row"><span>Pending verification</span><b>${pending.length}</b></div><div class="dm-year-overview"><div class="dm-year-overview-head"><span>TRAINING YEAR</span><span>SD</span><span>SW</span><span>TOTAL</span></div>${['First Year','Second Year','Third Year'].map(y=>{const yr=verified.filter(c=>academicYearFor(c)===y),sd=yr.filter(c=>(c.wing||'').toUpperCase()==='SD').length,sw=yr.filter(c=>(c.wing||'').toUpperCase()==='SW').length;return `<div class="dm-year-overview-row"><b>${y}</b><span>${sd}</span><span>${sw}</span><strong>${yr.length}</strong></div>`}).join('')}</div></section>
+  </div>
+  <footer class="dm-footer"><img src="${logoNcc}" alt="NCC logo"><span>NAIPUNNYA SCHOOL OF MANAGEMENT, CHERTHALA · NATIONAL CADET CORPS</span><img src="${logoCollege}" alt="Naipunnya college logo"></footer>
+ </div>`;
+ if(db.activeParade){const q=document.getElementById('dashboardParadeQr');if(q)drawQrWhenReady(q,JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:db.activeParade.id,date:db.activeParade.date,paradeNo:db.activeParade.paradeNo,token:db.activeParade.token}),180)}
+}
+function cadetTable(arr){return arr.length?`<div class="tablewrap"><table><thead><tr><th><input type="checkbox" title="Select all rows in this table" onchange="toggleTableCadets(this)"></th><th>Cadet</th><th>Wing</th><th>Enrolment Date</th><th>Login ID</th><th>Account Status</th><th>Training Year</th><th>Enrolment Verification</th><th>Present (P)</th><th>Camp (C)</th><th>Absent (A)</th><th>Total Sections Completed</th><th>Attendance</th><th>Eligibility</th><th>Edit</th></tr></thead><tbody>${arr.map(c=>{const ok=c.enrol==='Verified',n=attendanceCounts(c.id);return `<tr><td><input type="checkbox" class="cadet-select" value="${esc(c.id)}" ${selectedCadetIds.includes(c.id)?'checked':''} onchange="toggleCadetSelection('${esc(c.id)}',this.checked)"></td><td><b>${esc(c.name)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.wing)}</td><td>${esc(formatEnrolmentDate(c.enrolmentDate||c.cohortStartDate||''))}</td><td>${esc(c.reg||c.id)}</td><td><span class="pill ${isCompletedCadet(c)?'amber':'green'}">${esc(c.accountStatus||'Active')}</span></td><td>${esc(c.year)}</td><td><span class="pill ${ok?'green':'red'}">${ok?'Verified':'NOT VERIFIED'}</span></td><td>${ok?n.present:'—'}</td><td>${ok?n.camp:'—'}</td><td>${ok?n.absent:'—'}</td><td>${ok?n.total:'—'}</td><td>${ok?pct(c.id)+'%':'—'}</td><td>${ok?`<span class="pill ${eligible(c.id)?'green':'red'}">${eligible(c.id)?'Eligible':'Not eligible'}</span>`:'—'}</td><td><button class="btn secondary" onclick="editCadet('${esc(c.id)}')">Edit</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No cadets found. Add your first cadet.</div>'}
+function toggleTableCadets(master){const table=master.closest('table');table.querySelectorAll('.cadet-select').forEach(cb=>{cb.checked=master.checked;toggleCadetSelection(cb.value,master.checked)});}
+function selectedCadets(){return [...new Set(selectedCadetIds)].map(id=>db.cadets.find(c=>c.id===id)).filter(Boolean)}
+function bulkCadetAction(action){
+ if(!currentUser||currentUser.role!=='ANO')return;
+ const chosen=selectedCadets();if(!chosen.length){alert('Select one or more cadets first.');return}
+ if(action==='edit'){if(chosen.length!==1){alert('Select exactly one cadet to edit.');return}editCadet(chosen[0].id);return}
+ const labels={reset:'Reset passwords to NCC123 and require password change',disable:'Disable selected cadet accounts',enable:'Reactivate selected cadet accounts',revoke:'Revoke verification for selected cadets',verify:'Verify selected cadets',delete:'Permanently delete selected cadets'};
+ if(!confirm(labels[action]+'? ('+chosen.length+' cadet(s))'))return;
+ chosen.forEach(c=>{
+  if(action==='reset'){c.loginPassword='NCC123';c.passwordChanged=false;c.mustChangePassword=true;c.hasLogin=true;}
+  if(action==='disable')c.accountStatus='Disabled';
+  if(action==='enable')c.accountStatus='Active';
+  if(action==='revoke'){c.enrol='Not Verified';delete c.verifiedOn;delete c.verifiedBy;}
+  if(action==='verify'&&c.name&&c.id&&c.reg&&c.wing){c.enrol='Verified';c.verifiedOn=today();c.verifiedBy='ANO';c.hasLogin=true;c.loginPassword='NCC123';c.passwordChanged=false;c.mustChangePassword=true;c.accountStatus='Active';}
+  if(action==='delete'){db.attendance=db.attendance.filter(a=>a.cadetId!==c.id);db.camps.forEach(x=>x.participants=(x.participants||[]).filter(x=>x!==c.id));}
+ });
+ if(action==='delete')db.cadets=db.cadets.filter(c=>!chosen.some(x=>x.id===c.id));
+ selectedCadetIds=[];save();render();
+}
+function editCadet(id){
+ if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can edit cadet records.');return}
+ const c=db.cadets.find(x=>x.id===id);if(!c)return;
+ openModal('Edit Cadet Details',`<form onsubmit="saveCadetEdit(event,'${esc(c.id)}')"><div class="formgrid">
+ <div class="field"><label>Cadet full name</label><input name="name" value="${esc(c.name)}" required></div>
+ <div class="field"><label>NCC ID</label><input name="id" value="${esc(c.id)}" readonly></div>
+ <div class="field"><label>Regimental Number</label><input name="reg" value="${esc(c.reg||'')}" required></div>
+ <div class="field"><label>Wing</label><select name="wing"><option ${c.wing==='SD'?'selected':''}>SD</option><option ${c.wing==='SW'?'selected':''}>SW</option></select></div>
+ <div class="field"><label>Official enrolment date</label><input name="enrolmentDate" value="${esc(c.enrolmentDate||c.cohortStartDate||'')}" required></div>
+ <div class="field"><label>Phone number</label><input name="phone" value="${esc(c.phone||'')}"></div>
+ <div class="field"><label>Blood group</label><input name="blood" value="${esc(c.blood||'')}"></div>
+ <div class="field"><label>Current rank</label><select name="rank">${['CDT','L/Cpl','Cpl','Sgt','JUO','SUO'].map(r=>`<option ${c.rank===r?'selected':''}>${r}</option>`).join('')}</select></div>
+ </div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save changes</button></div></form>`);
+}
+function saveCadetEdit(e,id){
+ e.preventDefault();if(!currentUser||currentUser.role!=='ANO')return;
+ const c=db.cadets.find(x=>x.id===id);if(!c)return;const f=Object.fromEntries(new FormData(e.target));
+ if(db.cadets.some(x=>x.id!==id&&String(x.reg||'').toLowerCase()===String(f.reg).toLowerCase())){alert('That Regimental Number is already assigned.');return}
+ if(!parseOfficialEnrolmentDate(f.enrolmentDate)){alert('Enter a valid enrolment date.');return}
+ c.name=f.name.trim();c.reg=f.reg.trim();c.wing=f.wing;c.enrolmentDate=f.enrolmentDate;c.cohortStartDate=f.enrolmentDate;c.phone=f.phone;c.blood=f.blood;c.rank=f.rank;c.year=academicYearFor(c);
+ save();closeModal();render();
+if(db.activeParade){const q=document.getElementById('dashboardParadeQr');if(q)drawQrWhenReady(q,JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:db.activeParade.id,date:db.activeParade.date,paradeNo:db.activeParade.paradeNo,token:db.activeParade.token}),160)}}
+
+function cadetHome(){
+ const c=db.cadets.find(x=>x.id===currentUser.id);
+ if(!c){logout();return}
+ document.getElementById('view').innerHTML=`${heroBanner()}<div class="welcome"><div><h2>Welcome, ${esc(c.name)}</h2><p>${c.year==='Course Completed'?'Your NCC training is completed. Your records remain available in read-only mode.':'Your personal NCC dashboard. You can view your records and update your own permitted details.'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="changeOwnPassword()">Change Password</button>${c.year==='Course Completed'?'':'<button class="btn" onclick="editMyDetails()">Edit My Details</button>'}</div></div>
+ <div class="stats"><div class="stat"><div class="label">MY ATTENDANCE</div><div class="num">${pct(c.id)}%</div><div class="hint">${attendanceCounts(c.id).total} sections completed</div></div><div class="stat"><div class="label">TOTAL PRESENT</div><div class="num" style="color:#16865b">${attendanceCounts(c.id).present}</div><div class="hint">Parades attended</div></div><div class="stat"><div class="label">TOTAL ABSENT</div><div class="num" style="color:#c63d4f">${attendanceCounts(c.id).absent}</div><div class="hint">Parades absent</div></div><div class="stat"><div class="label">ELIGIBILITY INDICATOR</div><div class="num" style="font-size:18px">${eligible(c.id)?'Eligible':'Not eligible'}</div><div class="hint">Prototype 76% threshold</div></div><div class="stat"><div class="label">MY RANK</div><div class="num" style="font-size:20px">${esc(c.rank)}</div><div class="hint">${esc(c.wing)} · ${esc(c.year)}</div></div><div class="stat"><div class="label">CERTIFICATE</div><div class="num" style="font-size:16px">${esc(c.cert||'Not started')}</div><div class="hint">Certificate progress</div></div></div>
+ <div class="panel"><div class="panelhead"><h3>Attendance</h3><button class="btn" onclick="setPage('attendance')">Scan QR / View attendance</button></div><p class="muted">Scan the ANO's active parade QR code to record attendance.</p></div><div class="grid2"><section class="panel"><div class="panelhead"><h3>My NCC Profile</h3><button class="btn secondary" onclick="setPage('cadets')">View details</button></div><p class="muted">NCC ID: <b>${esc(c.id)}</b></p><p class="muted">Register number: <b>${esc(c.reg)}</b></p><p class="muted">Phone: <b>${esc(c.phone||'Not entered')}</b></p><p class="muted">Email: <b>${esc(c.email||'Not entered')}</b></p><p class="muted">Date of birth: <b>${esc(c.dob||'Not entered')}</b></p><p class="muted">Blood group: <b>${esc(c.blood||'Not entered')}</b></p><p class="muted">Address: <b>${esc(c.address||'Not entered')}</b></p><p class="muted">ANO Enrolment Verification: <b style="color:${c.enrol==='Verified'?'#16865b':'#c63d4f'}">${c.enrol==='Verified'?'VERIFIED':'NOT VERIFIED — Awaiting ANO verification'}</b></p></section><section class="panel"><div class="panelhead"><h3>My Camp Information</h3></div>${db.camps.filter(x=>(x.participants||[]).includes(c.id)).map(x=>`<p><b>${esc(x.name)}</b><br><span class="muted">${esc(x.venue)} · ${esc(x.start)} to ${esc(x.end)}</span></p>`).join('')||'<div class="empty">No camp nominations have been added to your profile.</div>'}</section></div>`;
+}
+function myProfile(){
+ const c=db.cadets.find(x=>x.id===currentUser.id);
+ document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>My Profile</h2><p>You can edit only your own contact and personal details. Official NCC fields are controlled by ANO.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" onclick="changeOwnPassword()">Change Password</button>${c.year==='Course Completed'?'':'<button class="btn" onclick="editMyDetails()">Edit My Details</button>'}</div></div><div class="panel"><div class="cadet-self"><div class="profile-head">${c.photoData?`<img class="profile-photo" src="${c.photoData}" alt="Cadet profile photo">`:`<div class="photo-placeholder">NCC<br>PHOTO</div>`}<div><b>${esc(c.name)}</b><div class="muted">NCC ID: ${esc(c.id)} · ${esc(c.wing)}</div><div class="muted">${esc(c.year)} · Cohort ${cohortStartYear(c)}</div></div></div><p><span class="pill ${c.enrol==='Verified'?'green':'red'}">${c.enrol==='Verified'?'ANO VERIFIED':'NOT VERIFIED BY ANO'}</span></p>${c.enrol==='Verified'?'':'<div class="notice">Your enrolment details are submitted but are not yet approved. The ANO must verify your details before they are included in the official verified cadet register.</div>'}${c.pendingProfile?`<div class="pending-box"><b>PROFILE / PHOTO UPDATE: PENDING ANO VERIFICATION</b><div class="muted">Submitted ${esc(c.pendingProfile.submittedAt||'')}</div></div>`:''}</div><div class="formgrid"><p>Register number: <b>${esc(c.reg)}</b></p><p>Training year: <b>${esc(c.year)}</b></p><p>Phone: <b>${esc(c.phone||'Not entered')}</b></p><p>Email: <b>${esc(c.email||'Not entered')}</b></p><p>Date of birth: <b>${esc(c.dob||'Not entered')}</b></p><p>Blood group: <b>${esc(c.blood||'Not entered')}</b></p><p>Address: <b>${esc(c.address||'Not entered')}</b></p><p>Parent / guardian: <b>${esc(c.guardian||'Not entered')}</b></p><p>Emergency contact: <b>${esc(c.emergencyPhone||'Not entered')}</b></p><p>Rank: <b>${esc(c.rank)}</b></p><p>Certificate: <b>${esc(c.cert||'Not started')}</b></p></div></div>`;
+}
+function editMyDetails(){
+ const c=db.cadets.find(x=>x.id===currentUser.id);
+ openModal('Complete / Update My Personal Details',`<form onsubmit="saveMyDetails(event)">
+ <div class="notice">Cadets may enter and update their own personal information. NCC ID, wing, training year, rank and certificate status remain controlled by ANO.</div>
+ <div class="formgrid">
+ <div class="field"><label>Cadet name (provided by ANO)</label><input value="${esc(c.name)}" disabled></div>
+ <div class="field"><label>NCC Enrolment / Regimental Number (provided by ANO)</label><input value="${esc(c.reg)}" disabled></div>
+ ${field('Date of birth','dob',true)}
+ ${selectField('Gender','gender',['Male','Female','Other','Prefer not to say'])}
+ ${field('Course / Programme','course')}
+ ${field('Mobile number','phone',true)}
+ ${field('Email address','email')}
+ ${field('Blood group','blood')}
+ ${field('Parent / guardian name','guardian')}
+ ${field('Parent / guardian mobile','guardianPhone')}
+ ${field('Emergency contact name','emergencyName')}
+ ${field('Emergency contact number (must differ from cadet mobile)','emergencyPhone')}
+ </div>
+ <div class="field"><label>Full residential address</label><textarea name="address" rows="3">${esc(c.address||'')}</textarea></div><div class="field"><label>Profile photo (passport-style photo in NCC uniform)</label><div class="photo-source-actions">
+<button type="button" class="btn secondary" onclick="document.getElementById('profilePhotoFiles').click()">Choose from Files / Gallery</button>
+<button type="button" class="btn" onclick="document.getElementById('profilePhotoCamera').click()">Use Camera</button>
+<input id="profilePhotoFiles" type="file" name="profilePhotoFiles" accept="image/*" hidden onchange="previewCadetPhoto(this)">
+<input id="profilePhotoCamera" type="file" name="profilePhotoCamera" accept="image/*" capture="environment" hidden onchange="previewCadetPhoto(this)">
+</div><img id="cadetPhotoPreview" class="photo-preview" style="display:none" alt="Photo preview"><small class="muted">Photo and profile changes require ANO approval. JPG/PNG, automatically compressed to 50 KB maximum. Use camera, gallery or Files.</small></div>
+ <div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save My Personal Details</button></div></form>`);
+ const f=document.querySelector('#modalBody form');
+ for(const k of ['dob','gender','course','phone','email','blood','guardian','guardianPhone','emergencyName','emergencyPhone']){
+   const el=f.elements[k]; if(el && c[k]) el.value=c[k];
+ }
+ if(f.elements.dob) f.elements.dob.type='date';
+ if(f.elements.address) f.elements.address.value=c.address||'';
+ if(f.elements.email) f.elements.email.type='email';
+ if(f.elements.phone) f.elements.phone.type='tel';
+ if(f.elements.guardianPhone) f.elements.guardianPhone.type='tel';
+ if(f.elements.emergencyPhone) f.elements.emergencyPhone.type='tel';
+}
+async function saveMyDetails(e){
+ e.preventDefault();const c=db.cadets.find(x=>x.id===currentUser.id),form=e.target,f=Object.fromEntries(new FormData(form));
+ const allowed=['dob','gender','course','phone','email','blood','guardian','guardianPhone','emergencyName','emergencyPhone','address'],proposed={};
+ allowed.forEach(k=>{if(Object.prototype.hasOwnProperty.call(f,k))proposed[k]=f[k]});
+ if(f.phone && f.emergencyPhone && f.phone.replace(/\D/g,'')===f.emergencyPhone.replace(/\D/g,'')){alert('Emergency contact number must be different from the cadet contact number.');return}
+ const photo=form.elements.profilePhotoCamera?.files?.[0]||form.elements.profilePhotoFiles?.files?.[0];
+ if(photo){
+  if(!photo.type.startsWith('image/')){alert('Please select an image file.');return}
+  try{proposed.photoData=await compressPhotoTo50KB(photo)}catch(err){alert(err.message);return}
+ }
+ c.pendingProfile={...proposed,submittedAt:today(),status:'Pending'};
+ save();closeModal();render();alert('Your profile changes and photo have been submitted for ANO verification.');
+}
+
+function cadets(){
+ if(currentUser && currentUser.role==='Cadet'){myProfile();return}
+ const verified=db.cadets.filter(c=>c.enrol==='Verified'),pending=db.cadets.filter(c=>c.enrol!=='Verified');
+ document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Cadet Directory</h2><p>Only ANO-verified cadets are included in the official cadet register. New enrolments remain pending until approval.</p></div><button class="btn" onclick="openCadet()">＋ Add Cadet</button></div><div class="panel"><div class="panelhead"><h3>Official Verified Cadet Register (${verified.length})</h3><span class="pill green">ANO approved</span></div><div class="toolbar"><span class="pill blue"><span id="selectedCadetCount">${selectedCadetIds.length}</span> selected</span><button class="btn secondary" onclick="bulkCadetAction('edit')">Edit one selected</button><button class="btn secondary" onclick="bulkCadetAction('reset')">Reset password</button><button class="btn secondary" onclick="bulkCadetAction('disable')">Disable</button><button class="btn secondary" onclick="bulkCadetAction('enable')">Reactivate</button><button class="btn secondary" onclick="bulkCadetAction('verify')">Verify</button><button class="btn secondary" onclick="bulkCadetAction('revoke')">Revoke</button><button class="btn danger" onclick="bulkCadetAction('delete')">Delete selected</button><input id="cadetSearch"  placeholder="Search cadet name or NCC ID..." oninput="filterCadets()"><select id="wingFilter" onchange="filterCadets()"><option value="">All wings</option><option>SD</option><option>SW</option></select><select id="yearFilter" onchange="filterCadets()"><option value="">All training years</option><option>First Year</option><option>Second Year</option><option>Third Year</option></select></div><p class="muted">Tip: Scroll horizontally inside the table to view all columns. Select the checkboxes to enable ANO bulk actions.</p><div id="cadetRows">${groupedCadetDirectory(verified)}</div></div><div class="panel"><div class="panelhead"><h3>Pending ANO Verification (${pending.length})</h3><span class="pill red">Not verified</span></div><p class="muted">These enrolment records are not added to the official verified register, attendance, camp nominations or reports until the ANO verifies them.</p><div class="tablewrap">${cadetTable(pending)}</div></div>`}
+function setCadetVerification(id,status){
+ if(!currentUser || currentUser.role!=='ANO'){alert('Only ANO can verify cadet enrolment.');return}
+ const c=db.cadets.find(x=>x.id===id);if(!c)return;
+ if(status==='Verified'){
+   if(!c.name||!c.id||!c.reg||!c.wing){alert('Complete the official cadet details before verification.');return}
+   c.enrol='Verified';c.verifiedOn=today();c.verifiedBy='ANO';c.hasLogin=true;c.loginPassword='NCC123';c.passwordChanged=false;c.mustChangePassword=true;c.accountStatus='Active';
+   save();alert(c.name+' has been verified. Login ID: '+c.reg+' | Temporary password: NCC123. The cadet must change this password at first login. Issue credentials privately.');
+ } else {c.enrol='Not Verified';delete c.verifiedOn;delete c.verifiedBy;save();alert(c.name+' is now marked NOT VERIFIED.');}
+ render();
+}
+function toggleCadetSelection(id,checked){
+ if(checked){if(!selectedCadetIds.includes(id))selectedCadetIds.push(id);}
+ else{selectedCadetIds=selectedCadetIds.filter(x=>x!==id);}
+ document.querySelectorAll('#selectedCadetCount').forEach(count=>count.textContent=selectedCadetIds.length);
+}
+function toggleAllVisibleCadets(master){
+ document.querySelectorAll('#cadetRows .cadet-select').forEach(cb=>{cb.checked=master.checked;toggleCadetSelection(cb.value,master.checked);});
+}
+function deleteSelectedCadets(){
+ if(!currentUser||currentUser.role!=='ANO')return;
+ const ids=[...new Set(selectedCadetIds)].filter(id=>db.cadets.some(c=>c.id===id));
+ if(!ids.length){alert('Select at least one cadet to delete.');return;}
+ const names=ids.map(id=>db.cadets.find(c=>c.id===id)?.name||id);
+ if(!confirm('Permanently delete '+ids.length+' selected cadet(s) and their related prototype attendance/camp records?\\n\\n'+names.join(', ')))return;
+ db.cadets=db.cadets.filter(c=>!ids.includes(c.id));
+ db.attendance=db.attendance.filter(a=>!ids.includes(a.cadetId));
+ db.camps.forEach(c=>c.participants=(c.participants||[]).filter(id=>!ids.includes(id)));
+ selectedCadetIds=[];save();render();
+}
+
+function deleteCadet(id){if(!currentUser||currentUser.role!=='ANO')return;const c=db.cadets.find(x=>x.id===id);if(!c)return;if(!confirm('Permanently delete '+c.name+' and related prototype records?'))return;db.cadets=db.cadets.filter(x=>x.id!==id);db.attendance=db.attendance.filter(a=>a.cadetId!==id);db.camps.forEach(x=>x.participants=(x.participants||[]).filter(x=>x!==id));save();render()}
+function changeOwnPassword(){
+ if(!currentUser||currentUser.role!=='Cadet'){alert('This option is for cadet accounts only.');return}
+ openModal('Change My Password',`<div class="notice">Choose a new password for your own cadet account. Your NCC Enrolment Number remains your login ID.</div><form onsubmit="saveOwnPassword(event)"><div class="field"><label>Current password</label><input name="currentPassword" type="password" required autocomplete="current-password"></div><div class="field"><label>New password</label><input name="newPassword" type="password" minlength="6" required autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input name="confirmPassword" type="password" minlength="6" required autocomplete="new-password"></div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Update Password</button></div></form>`);
+}
+function saveOwnPassword(e){
+ e.preventDefault();if(!currentUser||currentUser.role!=='Cadet')return;
+ const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===currentUser.id);if(!c)return;
+ if(f.currentPassword!==(c.loginPassword||'NCC123')){alert('Current password is incorrect.');return}
+ if(f.newPassword.length<6){alert('Use at least 6 characters.');return}
+ if(f.newPassword!==f.confirmPassword){alert('New passwords do not match.');return}
+ c.loginPassword=f.newPassword;save();closeModal();alert('Your password has been changed successfully. Use the new password next time you log in.');
+}
+function resetCadetPassword(id){
+ if(!currentUser || currentUser.role!=='ANO'){alert('Only ANO can reset cadet passwords.');return}
+ const c=db.cadets.find(x=>x.id===id); if(!c)return;
+ openModal('Reset Cadet Password',`<div class="notice">You are resetting the password for <b>${esc(c.name)}</b> (${esc(c.id)}). Give the new temporary password to the cadet privately.</div><form onsubmit="saveResetPassword(event,'${esc(c.id)}')"><p class="notice">Standard temporary password: <b>NCC123</b>. The cadet must change it at next login.</p><input type="hidden" name="newPassword" value="NCC123"><input type="hidden" name="confirmPassword" value="NCC123"><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Reset password</button></div></form>`);
+}
+function saveResetPassword(e,id){
+ e.preventDefault();
+ if(!currentUser || currentUser.role!=='ANO'){alert('Only ANO can reset cadet passwords.');return}
+ const f=Object.fromEntries(new FormData(e.target));
+ if(f.newPassword!==f.confirmPassword){alert('Passwords do not match.');return}
+ if(f.newPassword.length<6){alert('Use at least 6 characters.');return}
+ const c=db.cadets.find(x=>x.id===id);if(!c)return;
+ c.loginPassword=f.newPassword;c.mustChangePassword=true;
+ save();closeModal();
+ alert('Password reset for '+c.name+'. The cadet must change it at first login. Share the temporary password privately.');
+}
+function toggleCadetAccount(id){if(!currentUser||currentUser.role!=='ANO')return;const c=db.cadets.find(x=>x.id===id);if(!c)return;c.accountStatus=c.accountStatus==='Disabled'?'Active':'Disabled';save();render()}
+function nccIdCompare(a,b){return String(a.id||a.reg||'').localeCompare(String(b.id||b.reg||''),undefined,{numeric:true,sensitivity:'base'})}
+function groupedCadetDirectory(arr){const years=['First Year','Second Year','Third Year'];const wings=['SD','SW'];let html='';years.forEach(year=>{wings.forEach(wing=>{const group=arr.filter(c=>(c.year||'First Year')===year&&(c.wing||'').toUpperCase()===wing).sort(nccIdCompare);if(!group.length)return;html+=`<section class="directory-group"><div class="directory-group-heading"><div><h4>${year} · ${wing}</h4><span class="muted">${wing==='SD'?'Senior Division':'Senior Wing'} · NCC ID ascending</span></div><span class="pill blue">${group.length} cadet${group.length===1?'':'s'}</span></div>${cadetTable(group)}</section>`})});return html||'<div class="empty">No verified cadets match these filters.</div>'}
+function filterCadets(){let q=document.getElementById('cadetSearch').value.toLowerCase(),w=document.getElementById('wingFilter').value,y=document.getElementById('yearFilter').value;let a=db.cadets.filter(c=>c.enrol==='Verified'&&(!w||c.wing===w)&&(!y||c.year===y)&&[c.name,c.reg,c.id].join(' ').toLowerCase().includes(q));document.getElementById('cadetRows').innerHTML=groupedCadetDirectory(a);const count=document.getElementById('selectedCadetCount');if(count)count.textContent=selectedCadetIds.length}
+function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modalback').classList.add('show')}
+function closeModal(){document.getElementById('modalback').classList.remove('show')}
+function openCadet(){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can add cadet records.');return}openModal('Add New Cadet',`<form onsubmit="saveCadet(event)"><div class="formgrid">${field('Full name','name',true)}${field('NCC Enrolment No. / Login ID','id',true)}${field('Regimental Number','reg',true)}${selectField('Wing','wing',['SD','SW'])}${field('Official enrolment date (DD-MM-YYYY)','enrolmentDate',true)}<div class="field"><label>Training year (calculated automatically)</label><input value="First year from enrolment date; promotions on 1 June; completion 31 May" disabled></div>${field('Phone number','phone')}${field('Blood group','blood')}${selectField('Current rank','rank',['CDT','L/CPL','CPL','SGT','JUO','SUO'])}<div class="field"><label>Cadet photograph (maximum 50 KB)</label><div class="photo-source-actions"><label class="btn secondary" for="newCadetPhoto">Choose file / gallery</label><label class="btn secondary" for="newCadetCamera">Open camera</label></div><input id="newCadetPhoto" name="newCadetPhoto" type="file" accept="image/*" style="display:none"><input id="newCadetCamera" name="newCadetCamera" type="file" accept="image/*" capture="user" style="display:none"><img id="newCadetPhotoPreview" class="profile-photo" style="display:none;margin-top:10px" alt="Cadet photo preview"></div><div class="field"><label>Enrolment verification</label><input value="NOT VERIFIED — ANO approval required" disabled></div></div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save Cadet</button></div></form>`)}
+function field(label,name,required=false){return `<div class="field"><label>${label}</label><input name="${name}" ${required?'required':''}></div>`}
+function selectField(label,name,opts){return `<div class="field"><label>${label}</label><select name="${name}">${opts.map(x=>`<option>${x}</option>`).join('')}</select></div>`}
+async function saveCadet(e){e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(db.cadets.some(c=>c.id===f.id)){alert('That NCC / Unit ID already exists.');return}if(!f.enrolmentDate){alert('Enter the official enrolment date.');return}f.cohortStartDate=f.enrolmentDate;const photoFile=e.target.elements.newCadetPhoto?.files?.[0]||e.target.elements.newCadetCamera?.files?.[0];if(photoFile){try{f.photoData=await compressPhotoTo50KB(photoFile)}catch(err){alert(err.message);return}}delete f.newCadetPhoto;delete f.newCadetCamera;db.cadets.push({...f,year:academicYearFor({...f,id:f.id}),enrol:'Not Verified',cert:'Not started',loginPassword:'',hasLogin:false,mustChangePassword:true,accountStatus:'Active'});save();closeModal();render()}
+function bulkImport(){if(!currentUser||currentUser.role!=='ANO'){document.getElementById('view').innerHTML='<div class="notice">ANO access only.</div>';return}document.getElementById('view').innerHTML=`${heroBanner()}<div class="welcome"><div><h2>Bulk Cadet Import & Login Generation</h2><p>Upload one Excel-compatible CSV for a new intake. Create login IDs and temporary passwords in one ANO workflow.</p></div><button class="btn secondary" onclick="downloadCadetTemplate()">Download Excel template</button></div><div class="panel"><h3>Upload cadet roster</h3><p class="muted">Required columns: Regimental Number, Rank, Cadet Name, Wing, Enrolment Date. Save your Excel sheet as CSV before uploading.</p><div class="field"><label>Choose roster CSV</label><input id="rosterFile" type="file" accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></div><button class="btn" onclick="importCadetCSV()">Preview and import cadets</button><div id="importSummary" style="margin-top:14px"></div></div><div class="panel"><h3>Generate cadet login accounts</h3><p class="muted">Login ID is the Regimental Number. Temporary password is NCC123. Cadets must change it at first login. This browser prototype only simulates accounts; production credentials must be provisioned securely.</p><button class="btn secondary" onclick="generatePendingLogins()">Generate logins for verified cadets without accounts</button><div id="loginBatch"></div></div><div class="notice">This prototype simulates account generation in this browser. It does not create Supabase Auth users or send passwords.</div>`}
+function downloadCadetTemplate(){const rows=[['Regimental Number','Rank','Cadet Name','Wing','Enrolment Date'],['KL2027SDIA000001','CDT','NEW CADET NAME','SD','2027-06-01']];csv(rows,'Naipunnya_NCC_Bulk_Cadet_Template.csv')}
+function importCadetCSV(){const file=document.getElementById('rosterFile').files[0];if(!file){alert('Select an Excel (.xlsx) or CSV roster.');return}const processRows=rows=>{if(!rows.length){alert('The selected roster is empty.');return}const headers=rows.shift().map(x=>String(x??'').trim().toLowerCase());const ix={reg:headers.indexOf('regimental number'),rank:headers.indexOf('rank'),name:headers.indexOf('cadet name'),wing:headers.indexOf('wing'),cohort:headers.indexOf('enrolment date')>=0?headers.indexOf('enrolment date'):headers.indexOf('cohort start date')};if(['reg','rank','name','wing','cohort'].some(k=>ix[k]<0)){alert('Headers must include Regimental Number, Rank, Cadet Name and Wing.');return}let added=0,skipped=0;rows.forEach(a=>{const reg=String(a[ix.reg]??'').trim(),name=String(a[ix.name]??'').trim(),wing=String(a[ix.wing]??'').trim().toUpperCase(),rank=String(a[ix.rank]??'CDT').trim()||'CDT';if(!reg||!name||!['SD','SW'].includes(wing)||db.cadets.some(c=>c.reg===reg||c.id===reg)){skipped++;return}let cohort=String(a[ix.cohort]??'').trim()||`${new Date().getFullYear()}-06-01`;if(cohort.includes('T00:00:00'))cohort=cohort.slice(0,10);db.cadets.push({id:reg,reg,name,wing,rank,cohortStartDate:cohort,year:academicYearFor({id:reg,cohortStartDate:cohort}),enrol:'Not Verified',cert:'Not started',loginPassword:'',hasLogin:false,personalDetails:{}});added++});save();document.getElementById('importSummary').innerHTML=`<span class="pill green">${added} added as NOT VERIFIED</span> <span class="pill amber">${skipped} skipped (duplicate / invalid)</span><p class="muted">New intake records are pending ANO verification. They are not yet official or eligible for attendance.</p>`};if(file.name.toLowerCase().endsWith('.xlsx')){if(!window.XLSX){alert('Excel reader library did not load. Please export the workbook as CSV and upload again.');return}const r=new FileReader();r.onload=e=>{const wb=XLSX.read(e.target.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];processRows(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).filter(row=>row.some(x=>String(x).trim()))) };r.readAsArrayBuffer(file)}else{const r=new FileReader();r.onload=e=>{const rows=String(e.target.result).replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean).map(line=>line.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));processRows(rows)};r.readAsText(file)}}
+function generatePendingLogins(){const list=db.cadets.filter(c=>c.enrol==='Verified'&&!c.hasLogin);if(!list.length){document.getElementById('loginBatch').innerHTML='<p class="muted">No verified cadets are awaiting a login in this demo.</p>';return}list.forEach(c=>{c.hasLogin=true;c.mustChangePassword=true;c.loginPassword='NCC123';c.accountStatus='Active'});save();document.getElementById('loginBatch').innerHTML=`<p class="pill green">${list.length} demo logins generated</p><div class="tablewrap"><table><thead><tr><th>Cadet</th><th>Login ID</th><th>Login status</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.reg||c.id)}</td><td>Created · temporary password NCC123 · change at first login</td></tr>`).join('')}</tbody></table></div><p class="notice">Demo only: do not issue these prototype passwords. Production will generate and deliver credentials securely.</p>`}
+function attendanceTableForCadet(rows){return `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Parade</th><th>Status</th><th>Method</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.paradeNo||'—')}</td><td>${esc(a.status)}</td><td>${esc(a.method)}</td></tr>`).join('')}</tbody></table></div>`}
+function attendance(){
+ const isCadet=currentUser&&currentUser.role==='Cadet';
+ if(isCadet){
+  const c=db.cadets.find(x=>x.id===currentUser.id), mine=db.attendance.filter(a=>a.cadetId===c.id).slice().reverse();
+  const active=db.activeParade;
+  if(c.year==='Course Completed'){document.getElementById('view').innerHTML=`<div class="panel"><h2>Training Completed — Read Only</h2><p>Your training was completed on 31 May. You can view your attendance history, but cannot scan QR codes or mark attendance.</p>${mine.length?attendanceTableForCadet(mine):'<div class="empty">No attendance records.</div>'}</div>`;return}
+  document.getElementById('view').innerHTML=`${heroBanner()}<div class="welcome"><div><h2>My Attendance</h2><p>Scan the QR code for the section assigned to you in this parade.</p></div><span class="pill ${c.enrol==='Verified'?'green':'amber'}">${c.enrol==='Verified'?'VERIFIED':'AWAITING ANO VERIFICATION'}</span></div>
+  <div class="panel"><div class="panelhead"><h3>Scan Parade QR Code</h3><span class="pill green">Section-wise attendance</span></div><div class="notice">Your section is assigned by the ANO when the parade is created. Scan only the QR code for your assigned section.</div><div class="qr-layout"><div><video id="cadetScanner" class="scanner-video" playsinline muted style="display:none"></video><canvas id="scannerCanvas" hidden></canvas><div id="scannerPlaceholder" class="qr-card"><div style="font-size:42px">▦</div><b>Mobile camera scanner</b><p class="muted">Tap Start Camera Scanner and allow camera access.</p></div><div class="actions"><button class="btn" onclick="startCadetScanner()">Start camera scanner</button><label class="btn secondary" style="display:inline-block">Scan QR from camera / photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanQrImage(this)"></label><button class="btn secondary" onclick="stopCadetScanner()">Stop camera</button></div></div><div><div class="field"><label>Or enter the QR code manually</label><input id="cadetQrCode" placeholder="Section QR token"></div><button class="btn" onclick="cadetScanAttendance()">Confirm attendance</button><p class="muted" id="scanStatus">Attendance appears here after a successful scan.</p></div></div></div>
+  <div class="panel"><div class="panelhead"><h3>My Attendance History</h3><span class="pill">${mine.length} records</span></div>${mine.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Section</th><th>Status</th><th>Method</th></tr></thead><tbody>${mine.map(a=>`<tr><td>${esc(a.date)}</td><td>${esc(a.section||'—')}</td><td><span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'red':'amber'}">${esc(a.status)}</span></td><td>${esc(a.method)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No attendance records yet.</div>'}</div>`;return;
+ }
+ if(!currentUser||currentUser.role!=='ANO'){document.getElementById('view').innerHTML='<div class="notice">ANO access only.</div>';return}
+ const todayRows=db.attendance.filter(a=>a.date===today());
+ const present=todayRows.filter(a=>a.status==='Present').length, absent=todayRows.filter(a=>a.status==='Absent').length;
+ document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Attendance Management</h2><p>Create a parade number (1–36). All active verified cadets are included automatically and use one parade QR code.</p></div><div><button class="btn secondary" onclick="openCreateParade()">＋ Create Parade</button> <button class="btn" onclick="openBulkAttendance()">Mark All Cadets</button></div></div>
+ <div class="stats"><div class="stat"><div class="label">TODAY PRESENT</div><div class="num">${present}</div><div class="hint">${today()}</div></div><div class="stat"><div class="label">TODAY ABSENT</div><div class="num">${absent}</div><div class="hint">${today()}</div></div><div class="stat"><div class="label">TOTAL ATTENDANCE RECORDS</div><div class="num">${db.attendance.length}</div><div class="hint">All dates</div></div><div class="stat"><div class="label">VERIFIED CADETS</div><div class="num">${db.cadets.filter(c=>c.enrol==='Verified').length}</div><div class="hint">Eligible for attendance</div></div></div>
+ <div class="panel"><div class="panelhead"><h3>Parade & Section QR Codes</h3><span class="pill green">Date only</span></div><div id="paradeQrPanel">${db.activeParade?renderParadeQrHtml(db.activeParade):'<p class="muted">No parade created yet. Create a parade and assign cadets to sections.</p>'}</div></div>
+ <div class="panel"><div class="panelhead"><h3>Live Attendance Records</h3><span class="pill">${db.attendance.length} records</span></div><div class="toolbar"><select id="attWing" onchange="renderAttRows()"><option value="">All wings</option><option>SD</option><option>SW</option></select><select id="attSection" onchange="renderAttRows()"><option value="">All sections</option>${Array.from({length:36},(_,i)=>`<option>${i+1}</option>`).join('')}</select><button class="btn secondary" onclick="renderAttRows()">Refresh records</button></div><div id="attRows">${attendanceTable()}</div></div>`;if(db.activeParade?.active)drawAttendanceQR();
+}
+function openCreateParade(){const arr=db.cadets.filter(c=>c.enrol==='Verified'&&!isCompletedCadet(c));if(!arr.length){alert('No active verified cadets are available.');return}const dateInput=today();openModal('Create Parade & Assign Section Number',`<form onsubmit="saveCreateParade(event)"><div class="field"><label>Parade date</label><input name="date" id="paradeDate" type="date" required value="${dateInput}" onchange="refreshParadeNumberOptions()"></div><div class="field"><label>Parade / Section number (1–36)</label><select name="paradeNo" id="paradeNoSelect" required>${Array.from({length:36},(_,i)=>i+1).map(n=>`<option value="${n}">Section ${n}</option>`).join('')}</select></div><p class="muted">All active ANO-verified cadets are included automatically. No individual cadet assignment is required. At attendance marking, ANO selects Present, Absent or Camp for each cadet.</p><div class="notice">Unmarked cadets will be recorded as Absent automatically at 11:59 PM on the parade date. ANO can edit records afterwards.</div><p><b>${arr.length} active verified cadets included</b></p><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Create Parade & Generate QR</button></div></form>`);refreshParadeNumberOptions()}
+function refreshParadeNumberOptions(){const date=document.getElementById('paradeDate')?.value,sel=document.getElementById('paradeNoSelect');if(!sel)return;const used=(db.parades||[]).filter(p=>p.date===date).map(p=>Number(p.paradeNo));sel.innerHTML=Array.from({length:36},(_,i)=>i+1).map(n=>`<option value="${n}" ${used.includes(n)?'disabled':''}>Section ${n}${used.includes(n)?' — already used on this date':''}</option>`).join('');}
+function saveCreateParade(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),date=f.date,paradeNo=Number(f.paradeNo);if((db.parades||[]).some(p=>p.date===date&&Number(p.paradeNo)===paradeNo)){alert('This section number is already created for this date. Choose another section.');return}const id='PAR-'+date.replaceAll('-','')+'-'+String(paradeNo).padStart(2,'0'),token='NCC-'+id+'-'+Math.random().toString(36).slice(2,10).toUpperCase();const p={id,date,paradeNo,token,createdAt:new Date().toISOString(),active:true};db.parades=db.parades||[];db.parades.push(p);db.activeParade=p;save();closeModal();attendance()}
+
+function renderParadeQrHtml(p){return `<p><b>Parade ${esc(p.paradeNo||1)} · Date: ${esc(p.date)}</b> · <span class="pill green">${p.active?'ACTIVE':'CLOSED'}</span></p><p class="muted">One QR code for all active verified cadets.</p><div id="sectionQrAll" style="display:flex;justify-content:center;padding:14px;min-height:160px"></div><button class="btn secondary" onclick="printParadeQr()">Print Parade QR</button> <button class="btn danger" onclick="closeParade()">Close Parade</button> <button class="btn secondary" onclick="editParadeAttendance()">Edit attendance</button>`}
+function drawQrWhenReady(el,textValue,size=160,attempt=0){
+ if(!el)return;
+ if(window.QRCode){el.innerHTML='';new QRCode(el,{text:textValue,width:size,height:size,colorDark:'#102b46',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});return}
+ if(attempt<12)setTimeout(()=>drawQrWhenReady(el,textValue,size,attempt+1),250);
+ else el.innerHTML='<span class="muted">QR library unavailable. Check internet connection and reload.</span>';
+}
+function drawAttendanceQR(){const p=db.activeParade;if(!p)return;const el=document.getElementById('sectionQrAll');if(el)drawQrWhenReady(el,JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,paradeNo:p.paradeNo,token:p.token}),160)}
+function printParadeQr(){const p=db.activeParade;if(!p)return;const w=window.open('','_blank','width=500,height=600');if(!w){alert('Allow pop-ups to print the QR.');return}w.document.write(`<html><head><title>Parade QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>Naipunnya NCC — Parade ${p.paradeNo}</h2><p>${p.date}</p><div id="q"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('q'),{text:${JSON.stringify(JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,paradeNo:p.paradeNo,token:p.token}))},width:240,height:240});<\/script></body></html>`);w.document.close()}
+
+function printSectionQr(n){const p=db.activeParade;if(!p)return;const token=p.sections[n];const w=window.open('','_blank','width=500,height=600');if(!w){alert('Allow pop-ups to print the QR.');return}w.document.write(`<html><head><title>Section ${n} QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>Naipunnya NCC — Section ${n}</h2><p>Parade date: ${p.date}</p><div id="q" style="display:inline-block"></div><p>Scan with your cadet login</p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('q'),{text:${JSON.stringify(JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,section:Number(n),token}))},width:240,height:240});<\/script></body></html>`);w.document.close()}
+function closeParade(){if(!currentUser||currentUser.role!=='ANO')return;if(!confirm('Close this parade QR session?'))return;db.activeParade.active=false;save();attendance()}
+async function scanQrImage(input){const file=input.files?.[0];if(!file)return;const status=document.getElementById('scanStatus');try{const bmp=await createImageBitmap(file),cv=document.createElement('canvas'),cx=cv.getContext('2d');cv.width=bmp.width;cv.height=bmp.height;cx.drawImage(bmp,0,0);let value='';if('BarcodeDetector' in window){try{const d=new BarcodeDetector({formats:['qr_code']}),codes=await d.detect(cv);if(codes.length)value=codes[0].rawValue||''}catch(e){}}if(!value&&window.jsQR){const im=cx.getImageData(0,0,cv.width,cv.height),q=jsQR(im.data,im.width,im.height,{inversionAttempts:'attemptBoth'});if(q)value=q.data}if(!value)throw new Error('No QR code detected in the selected image.');document.getElementById('cadetQrCode').value=value;if(status)status.textContent='QR code detected. Tap Confirm attendance.'}catch(e){alert(e.message||'Unable to read QR image.')}input.value=''}
+async function startCadetScanner(){
+ const video=document.getElementById('cadetScanner');if(!video)return;
+ const status=document.getElementById('scanStatus');
+ if(!window.isSecureContext){if(status)status.textContent='Camera needs HTTPS. Use the hosted HTTPS address, or choose “Scan QR from camera / photo”.';alert('Camera access requires HTTPS. Open the hosted HTTPS address, or use Scan QR from camera / photo.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(status)status.textContent='This browser does not provide camera access. Try Safari or Chrome and allow camera permission.';alert('Camera is unavailable in this browser. Try Safari or Chrome.');return}
+ stopCadetScanner();
+ try{
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
+  catch(firstError){stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+  video.setAttribute('playsinline','');video.setAttribute('autoplay','');video.muted=true;video.srcObject=stream;video.style.display='block';
+  const placeholder=document.getElementById('scannerPlaceholder');if(placeholder)placeholder.style.display='none';
+  await video.play();window.__nccScanActive=true;
+  if(status)status.textContent='Camera is active. Hold the QR code inside the camera view.';
+  const canvas=document.getElementById('scannerCanvas'),ctx=canvas.getContext('2d');
+  let detector=null;if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
+  const scan=async()=>{
+   if(!window.__nccScanActive)return;
+   if(video.readyState>=2&&video.videoWidth){
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);let value='';
+    if(detector){try{const codes=await detector.detect(canvas);if(codes.length)value=codes[0].rawValue||''}catch(e){}}
+    if(!value&&window.jsQR){try{const frame=ctx.getImageData(0,0,canvas.width,canvas.height),code=jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'});if(code)value=code.data}catch(e){}}
+    if(value){const input=document.getElementById('cadetQrCode');if(input)input.value=value;stopCadetScanner();if(status)status.textContent='QR detected. Tap Confirm attendance to submit.';return}
+   }
+   if(window.__nccScanActive)setTimeout(()=>requestAnimationFrame(scan),140);
+  };scan();
+ }catch(e){stopCadetScanner();const msg=e.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings.':e.name==='NotFoundError'?'No camera was found on this device.':(e.message||'Camera could not be opened.');if(status)status.textContent=msg;alert('Unable to open camera: '+msg+' Check camera permission and close other apps using the camera.');}
+}
+function stopCadetScanner(){window.__nccScanActive=false;const v=document.getElementById('cadetScanner');if(v&&v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null}if(v)v.style.display='none';const p=document.getElementById('scannerPlaceholder');if(p)p.style.display='block'}
+function cadetScanAttendance(){if(!currentUser||currentUser.role!=='Cadet')return;const raw=document.getElementById('cadetQrCode').value.trim(),c=db.cadets.find(x=>x.id===currentUser.id);let q;try{q=JSON.parse(raw)}catch(e){alert('Invalid QR. Please scan the section QR shown by ANO.');return}const p=db.activeParade;if(!p||!p.active||q.app!=='NAIPUNNYA-NCC'||q.paradeId!==p.id||q.date!==p.date||q.token!==p.token){alert('Invalid or closed parade QR.');return}if(c.enrol!=='Verified'||isCompletedCadet(c)){alert('Your NCC training is not active. Contact ANO.');return}const old=db.attendance.find(a=>a.cadetId===c.id&&a.date===p.date&&a.paradeId===p.id);if(old){alert('Attendance already recorded for this parade.');return}db.attendance.push({cadetId:c.id,date:p.date,paradeNo:p.paradeNo,section:p.paradeNo,paradeId:p.id,status:'Present',method:'Cadet Section QR Scan',markedAt:new Date().toISOString()});save();alert('Attendance marked Present for Section '+q.section+'.');render()}
+function openBulkAttendance(){const arr=db.cadets.filter(c=>c.enrol==='Verified'&&!isCompletedCadet(c));const p=db.activeParade;openModal('Bulk Attendance — Verified Cadets',`<form onsubmit="saveBulkAttendance(event)"><div class="formgrid"><div class="field"><label>Date</label><input name="date" type="date" required value="${p?.date||today()}"></div><div class="field"><label>Parade / Section</label><input value="${p?'Section '+p.paradeNo:'Manual bulk attendance'}" disabled></div></div><div class="toolbar"><button type="button" class="btn secondary" onclick="setAllAttendance('Present')">Set all Present</button><button type="button" class="btn secondary" onclick="setAllAttendance('Absent')">Set all Absent</button><button type="button" class="btn secondary" onclick="setAllAttendance('Camp')">Set all Camp</button></div><div style="max-height:52vh;overflow:auto">${arr.map(c=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 115px 112px;gap:7px;align-items:center;padding:8px;border-bottom:1px solid var(--line)"><span><b>${esc(c.name)}</b><br><small class="muted">${esc(c.id)} · ${esc(c.wing)}</small></span><small>Parade ${p?.paradeNo||'—'}</small><select name="status_${esc(c.id)}"><option selected>Absent</option><option>Present</option><option>Camp</option><option>Leave</option></select></div>`).join('')}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save Final Attendance</button></div></form>`)}
+function setAllAttendance(v){document.querySelectorAll('#modalBody select[name^="status_"]').forEach(x=>x.value=v)}
+function saveBulkAttendance(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),date=f.date;let count=0;db.cadets.filter(c=>c.enrol==='Verified').forEach(c=>{const status=f['status_'+c.id];if(status){const old=db.attendance.find(a=>a.cadetId===c.id&&a.date===date);const row={cadetId:c.id,date,paradeNo:db.activeParade?.date===date?db.activeParade.paradeNo:null,paradeId:db.activeParade?.date===date?db.activeParade.id:null,section:db.activeParade?.date===date?db.activeParade.paradeNo:null,status,method:'ANO Bulk Entry (Final)',markedAt:new Date().toISOString()};if(old)Object.assign(old,row,{updatedAt:new Date().toISOString()});else db.attendance.push(row);count++}});save();closeModal();render();alert('Final attendance saved for '+count+' verified cadets. Cadet totals updated.')}
+function finalizeExpiredParades(){const now=new Date();(db.parades||[]).forEach(p=>{if(!p.finalized && now>new Date(p.date+'T23:59:59')){db.cadets.filter(c=>c.enrol==='Verified'&&!isCompletedCadet(c)).forEach(c=>{if(!db.attendance.some(a=>a.cadetId===c.id&&a.paradeId===p.id)){db.attendance.push({cadetId:c.id,date:p.date,paradeId:p.id,paradeNo:p.paradeNo,status:'Absent',method:'Automatic close 11:59 PM',markedAt:new Date().toISOString()})}});p.finalized=true;p.active=false;}});save()}
+function editParadeAttendance(){openBulkAttendance()}
+function refreshDashboard(){if(page==='verification')verification();else render();alert('Prototype data refreshed from this browser storage. Online multi-device refresh requires Supabase integration.')}
+function attendanceTable(){return db.attendance.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Section</th><th>Cadet</th><th>Wing</th><th>Status</th><th>Method</th></tr></thead><tbody>${db.attendance.slice().reverse().map(a=>{let c=db.cadets.find(x=>x.id===a.cadetId)||{};return `<tr><td>${esc(a.date)}</td><td>${esc(a.section||'—')}</td><td>${esc(c.name||a.cadetId)}</td><td>${esc(c.wing||'')}</td><td><span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'red':'amber'}">${esc(a.status)}</span></td><td>${esc(a.method)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No attendance recorded yet.</div>'}
+function renderAttRows(){const box=document.getElementById('attRows'),wing=document.getElementById('attWing')?.value||'';if(!box)return;const sec=document.getElementById('attSection')?.value||'';const rows=db.attendance.filter(a=>(!wing||((db.cadets.find(c=>c.id===a.cadetId)||{}).wing===wing))&&(!sec||String(a.section||'')===sec));box.innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Section</th><th>Cadet</th><th>Wing</th><th>Status</th><th>Method</th></tr></thead><tbody>${rows.slice().reverse().map(a=>{let c=db.cadets.find(x=>x.id===a.cadetId)||{};return `<tr><td>${esc(a.date)}</td><td>${esc(a.section||'—')}</td><td>${esc(c.name||a.cadetId)}</td><td>${esc(c.wing||'')}</td><td><span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'red':'amber'}">${esc(a.status)}</span></td><td>${esc(a.method)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No attendance records for this filter.</div>'}
+function openAttendance(){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can manage attendance.');return}if(!db.cadets.some(c=>c.enrol==='Verified')){alert('No ANO-verified cadets are available for attendance.');return}openModal('Mark Attendance',`<form onsubmit="saveAttendance(event)"><div class="field"><label>Cadet</label><select name="cadetId">${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.id)}</option>`).join('')}</select></div><div class="formgrid">${field('Date','date',true)}${selectField('Session type','session',['Parade','College','Camp','Training','Event'])}${selectField('Attendance status','status',['Present','Absent','Leave'])}${selectField('Method','method',['Manual','QR Code'])}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save Attendance</button></div></form>`);document.querySelector('[name=date]').value=today()}
+function saveAttendance(e){e.preventDefault();let a=Object.fromEntries(new FormData(e.target));const old=db.attendance.find(x=>x.cadetId===a.cadetId&&x.date===a.date&&x.session===a.session);a.method=a.method||'Manual';if(old){Object.assign(old,a,{updatedAt:new Date().toISOString()})}else db.attendance.push({...a,markedAt:new Date().toISOString()});save();closeModal();render();alert('Final attendance saved. Cadet totals have been recalculated automatically.')}
+function qrMark(){let id=document.getElementById('qrInput').value.trim();let c=db.cadets.find(x=>x.id.toLowerCase()===id.toLowerCase());if(!c){alert('Cadet ID not found.');return}if(c.enrol!=='Verified'){alert('Only ANO-verified cadets can receive attendance.');return}const old=db.attendance.find(a=>a.cadetId===c.id&&a.date===today()&&a.session==='Parade');if(old){alert('Attendance already exists for this cadet and session. Use bulk attendance to edit the final status.');return}db.attendance.push({cadetId:c.id,date:today(),session:'Parade',status:'Present',method:'ANO QR Manual Entry',markedAt:new Date().toISOString()});save();document.getElementById('qrInput').value='';render();alert('Attendance recorded for '+c.name)}
+
+function verification(){
+ if(!currentUser||currentUser.role!=='ANO'){
+   document.getElementById('view').innerHTML='<div class="notice">Only ANO can access the verification queue.</div>';return;
+ }
+ const pendingEnrolments=db.cadets.filter(c=>c.enrol!=='Verified');
+ const profiles=db.cadets.filter(c=>c.pendingProfile && c.pendingProfile.status==='Pending');
+ const campItems=db.cadets.flatMap(c=>(c.pendingCampSubmissions||[]).map((x,i)=>({cadet:c,sub:x,index:i})));
+ const total=pendingEnrolments.length+profiles.length+campItems.length;
+ const profileCards=profiles.map(c=>`<div class="pending-box">
+  <div class="profile-head">${c.pendingProfile.photoData?`<img class="profile-photo" src="${c.pendingProfile.photoData}" alt="Proposed cadet uniform photo">`:'<div class="photo-placeholder">NO NEW<br>PHOTO</div>'}
+   <div><b>${esc(c.name)}</b><div class="muted">${esc(c.id)} · ${esc(c.wing)} · ${esc(c.year)}</div><div class="muted">Submitted: ${esc(c.pendingProfile.submittedAt||'Date not recorded')}</div><span class="pill amber">PENDING PROFILE APPROVAL</span></div>
+  </div>
+  <div class="formgrid" style="margin-top:10px">${Object.entries(c.pendingProfile).filter(([k])=>!['photoData','submittedAt','status'].includes(k)).map(([k,v])=>`<p class="muted"><b>${esc(k)}:</b> ${esc(v)}</p>`).join('')}</div>
+  <div class="actions"><button class="btn danger" onclick="decideProfile('${esc(c.id)}',false)">Reject changes</button><button class="btn" onclick="decideProfile('${esc(c.id)}',true)">Approve changes</button></div>
+ </div>`).join('');
+ const enrolCards=pendingEnrolments.map(c=>`<div class="pending-box"><b>${esc(c.name)}</b><div class="muted">${esc(c.id)} · ${esc(c.wing)} · ${esc(c.year)}</div><span class="pill red">ENROLMENT NOT VERIFIED</span><div class="actions"><button class="btn" onclick="setCadetVerification('${esc(c.id)}','Verified')">Verify enrolment</button></div></div>`).join('');
+ const campCards=campItems.map(({cadet,sub,index})=>`<div class="pending-box"><b>${esc(cadet.name)}</b><div class="muted">${esc(cadet.id)} · Submitted: ${esc(sub.submittedAt||'Date not recorded')}</div><p><b>${esc(sub.campName||'Camp name not supplied')}</b> · ${esc(sub.type||'Camp')}</p><p class="muted">${esc(sub.venue||'Venue not supplied')} · ${esc(sub.start||'')} to ${esc(sub.end||'')}</p><div class="actions"><button class="btn danger" onclick="decideCamp('${esc(cadet.id)}',${index},false)">Reject camp record</button><button class="btn" onclick="decideCamp('${esc(cadet.id)}',${index},true)">Approve camp record</button></div></div>`).join('');
+ document.getElementById('view').innerHTML=`${heroBanner()}
+ <div class="welcome"><div><h2>ANO Verification Centre</h2><p>All cadet enrolments, profile/photo changes and camp participation submissions requiring ANO action.</p></div><button class="btn secondary" onclick="setPage('verification')">↻ Refresh queue</button></div>
+ <div class="stats">
+  <div class="stat"><div class="label">TOTAL ACTIONS REQUIRED</div><div class="num">${total}</div><div class="hint">Awaiting ANO decision</div></div>
+  <div class="stat"><div class="label">NEW ENROLMENTS</div><div class="num">${pendingEnrolments.length}</div><div class="hint">Not yet verified</div></div>
+  <div class="stat"><div class="label">PROFILE / PHOTO CHANGES</div><div class="num">${profiles.length}</div><div class="hint">Awaiting approval</div></div>
+  <div class="stat"><div class="label">CAMP SUBMISSIONS</div><div class="num">${campItems.length}</div><div class="hint">Awaiting approval</div></div>
+ </div>
+ ${total===0?`<div class="panel"><div class="empty"><div style="font-size:32px">✓</div><h3>There are no pending verification requests</h3><p>When a cadet submits a profile update, uniform photo or camp participation record, it will appear here.</p><p class="muted">To test: log out → sign in as a cadet → open My Profile or Camp Management → submit a change → sign back in as ANO and refresh this page.</p></div></div>`:''}
+ <div class="grid2"><section class="panel"><div class="panelhead"><h3>ANO Direct Entry</h3><span class="pill green">ANO only</span></div><p class="muted">You can enter verified information directly without waiting for a cadet submission.</p><div class="actions"><button class="btn" onclick="openCadet()">＋ Add / Verify New Cadet</button><button class="btn secondary" onclick="openDirectProfileEntry()">Edit Profile / Uniform Photo</button><button class="btn secondary" onclick="openDirectCampEntry()">＋ Add Camp Participation</button></div></section><section class="panel"><div class="panelhead"><h3>Quick Verification</h3></div><p class="muted">Only ANO approval changes a cadet's official verification status.</p><p><b>Pending enrolments:</b> ${pendingEnrolments.length}</p><p><b>Pending profile updates:</b> ${profiles.length}</p><p><b>Pending camp submissions:</b> ${campItems.length}</p></section></div>
+ <div class="panel"><div class="panelhead"><h3>1. New Cadet Enrolments</h3><span class="pill ${pendingEnrolments.length?'red':'green'}">${pendingEnrolments.length} pending</span></div>${enrolCards||'<div class="empty">No new enrolments awaiting approval.</div>'}</div>
+ <div class="panel"><div class="panelhead"><h3>2. Profile Details & Uniform Photos</h3><span class="pill ${profiles.length?'amber':'green'}">${profiles.length} pending</span></div>${profileCards||'<div class="empty">No profile changes or uniform photos awaiting approval.</div>'}</div>
+ <div class="panel"><div class="panelhead"><h3>3. Camp Participation Details</h3><span class="pill ${campItems.length?'amber':'green'}">${campItems.length} pending</span></div>${campCards||'<div class="empty">No camp participation submissions awaiting approval.</div>'}</div>
+ <div class="notice"><b>Data visibility note:</b> This downloaded prototype stores records in this browser only. Cadet and ANO must use the same browser profile on the same device to see each other's submissions. Different phones/computers will not synchronize until a secure online database is connected.</div>`;
+}
+function previewCadetPhoto(input){const f=input.files?.[0],img=document.getElementById('cadetPhotoPreview');if(!img)return;if(!f){img.style.display='none';return}const u=URL.createObjectURL(f);img.onload=()=>URL.revokeObjectURL(u);img.src=u;img.style.display='block'}
+async function compressPhotoTo50KB(file){if(!file||!file.type.startsWith('image/'))throw new Error('Choose a JPG, PNG or image file.');const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=reject;im.src=u});const canvas=document.createElement('canvas'),maxSide=600;let scale=Math.min(1,maxSide/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);let q=.82,data='';for(let i=0;i<12;i++){data=canvas.toDataURL('image/jpeg',q);if(Math.ceil((data.length- 'data:image/jpeg;base64,'.length)*.75)<=50*1024)break;if(q>.42)q-=.08;else{canvas.width=Math.max(120,Math.round(canvas.width*.85));canvas.height=Math.max(150,Math.round(canvas.height*.85));ctx.drawImage(img,0,0,canvas.width,canvas.height);q=.48}}if(Math.ceil((data.length-'data:image/jpeg;base64,'.length)*.75)>50*1024)throw new Error('Could not compress photo below 50 KB. Choose a smaller image.');return data}
+function openDirectProfileEntry(){if(!currentUser||currentUser.role!=='ANO')return;const opts=db.cadets.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.id)}</option>`).join('');openModal('ANO Direct Profile Entry',`<form onsubmit="saveDirectProfileEntry(event)"><div class="field"><label>Select cadet</label><select name="cadetId" required>${opts}</select></div><div class="formgrid">${field('Mobile number','phone')}${field('Email address','email')}${field('Date of birth','dob')}${field('Official enrolment date','enrolmentDate')}${field('Blood group','blood')}${field('Parent / guardian name','guardian')}${field('Parent / guardian mobile','guardianPhone')}${field('Emergency contact name','emergencyName')}${field('Emergency contact number','emergencyPhone')}</div><div class="field"><label>Full residential address</label><textarea name="address"></textarea></div><div class="field"><label>Approved uniform photo</label><div class="photo-source-actions">
+<button type="button" class="btn secondary" onclick="document.getElementById('anoPhotoFiles').click()">Choose from Files / Gallery</button>
+<button type="button" class="btn" onclick="document.getElementById('anoPhotoCamera').click()">Use Camera</button>
+<input id="anoPhotoFiles" type="file" name="photoFiles" accept="image/*" hidden onchange="previewCadetPhoto(this)">
+<input id="anoPhotoCamera" type="file" name="photoCamera" accept="image/*" capture="environment" hidden onchange="previewCadetPhoto(this)">
+</div><small class="muted">Use camera, gallery or Files. Automatically compressed to 50 KB maximum.</small><img id="cadetPhotoPreview" class="photo-preview" style="display:none" alt="Photo preview"></div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save as ANO-verified details</button></div></form>`);const ed=document.querySelector('#modalBody [name="enrolmentDate"]');if(ed)ed.type='date';}
+async function saveDirectProfileEntry(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===f.cadetId),photo=e.target.elements.photoCamera?.files?.[0]||e.target.elements.photoFiles?.files?.[0];if(f.phone&&f.emergencyPhone&&f.phone.replace(/\D/g,'')===f.emergencyPhone.replace(/\D/g,'')){alert('Emergency contact must differ from cadet mobile.');return}['phone','email','dob','enrolmentDate','blood','guardian','guardianPhone','emergencyName','emergencyPhone','address'].forEach(k=>{if(f[k]!==undefined)c[k]=f[k]});if(photo){try{c.photoData=await compressPhotoTo50KB(photo)}catch(err){alert(err.message);return}}if(f.enrolmentDate){c.cohortStartDate=f.enrolmentDate;c.year=academicYearFor(c)}c.profileVerifiedOn=today();save();closeModal();render();alert('ANO-entered profile details saved as verified in this prototype.')}
+function openDirectCampEntry(){if(!currentUser||currentUser.role!=='ANO')return;const opts=db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.id)}</option>`).join('');openModal('ANO Direct Camp Participation Entry',`<form onsubmit="saveDirectCampEntry(event)"><div class="field"><label>Cadet</label><select name="cadetId" required>${opts}</select></div>${field('Camp name','campName',true)}${field('Venue','venue')}${field('Start date','start')}${field('End date','end')}<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save verified camp record</button></div></form>`);['start','end'].forEach(k=>{const el=document.querySelector(`[name="${k}"]`);if(el)el.type='date'})}
+function saveDirectCampEntry(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===f.cadetId);c.campRecords=c.campRecords||[];c.campRecords.push({campName:f.campName,venue:f.venue,start:f.start,end:f.end,status:'Verified',verifiedBy:'ANO',verifiedOn:today()});save();closeModal();render();alert('Camp participation saved as ANO-verified.')}
+function decideProfile(id,approve){
+ if(!currentUser||currentUser.role!=='ANO')return;const c=db.cadets.find(x=>x.id===id);if(!c||!c.pendingProfile)return;
+ if(approve){const p=c.pendingProfile;Object.keys(p).filter(k=>!['submittedAt','status'].includes(k)).forEach(k=>c[k]=p[k]);c.profileVerifiedOn=today();alert('Profile changes approved for '+c.name+'.')}
+ else {c.profileRejectionDate=today();alert('Profile changes rejected. Existing verified details remain unchanged.')}
+ delete c.pendingProfile;save();render();
+}
+function decideCamp(id,index,approve){
+ if(!currentUser||currentUser.role!=='ANO')return;const c=db.cadets.find(x=>x.id===id);if(!c||!c.pendingCampSubmissions?.[index])return;
+ const [sub]=c.pendingCampSubmissions.splice(index,1);
+ if(approve){c.campRecords=c.campRecords||[];c.campRecords.push({...sub,verifiedOn:today(),verifiedBy:'ANO',status:'Verified'});alert('Camp participation verified for '+c.name+'.')}
+ else {c.rejectedCampSubmissions=c.rejectedCampSubmissions||[];c.rejectedCampSubmissions.push({...sub,rejectedOn:today(),status:'Rejected'});alert('Camp submission rejected.')}
+ save();render();
+}
+function submitMyCamp(e){
+ e.preventDefault();if(!currentUser||currentUser.role!=='Cadet')return;const c=db.cadets.find(x=>x.id===currentUser.id),f=Object.fromEntries(new FormData(e.target));
+ c.pendingCampSubmissions=c.pendingCampSubmissions||[];c.pendingCampSubmissions.push({...f,submittedAt:today(),status:'Pending'});save();closeModal();render();alert('Camp details submitted for ANO verification.');
+}
+function openMyCampSubmission(){
+ if(!currentUser||currentUser.role!=='Cadet')return;
+ openModal('Submit Camp Participation',`<div class="notice">Camp participation details become official only after ANO approval.</div><form onsubmit="submitMyCamp(event)"><div class="formgrid">${field('Camp name','campName',true)}${selectField('Camp type','type',['ATC','CATC','RDC','Pre-RDC','IGC','TSC','NIC','Other'])}${field('Venue','venue',true)}${field('Start date','start',true)}${field('End date','end',true)}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Submit for ANO verification</button></div></form>`);document.querySelector('[name=start]').type='date';document.querySelector('[name=end]').type='date';
+}
+
+function camps(){let isCadet=currentUser&&currentUser.role==='Cadet';document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Camp Management</h2><p>${isCadet?'View camp information and your own participation.':'ANO controls camp creation, editing, deletion and participant lists.'}</p></div>${isCadet?'':'<button class="btn" onclick="openCamp()">＋ Add Camp</button>'}</div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Camp</th><th>Type</th><th>Venue</th><th>Dates</th><th>Status</th><th>Action</th></tr></thead><tbody>${db.camps.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.type)}</td><td>${esc(c.venue)}</td><td>${esc(c.start)} – ${esc(c.end)}</td><td><span class="pill ${c.status==='Completed'?'green':c.status==='Cancelled'?'red':'amber'}">${esc(c.status)}</span></td><td><button class="btn secondary" onclick="campParticipants('${esc(c.id)}')">Participants</button>${isCadet?'':` <button class="btn secondary" onclick="editCamp('${esc(c.id)}')">Edit</button> <button class="btn danger" onclick="deleteCamp('${esc(c.id)}')">Delete</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No camps added.</td></tr>'}</tbody></table></div></div>${isCadet?`<div class="panel"><h3>My Verified Camp Records</h3>${(db.cadets.find(x=>x.id===currentUser.id)?.campRecords||[]).map(x=>`<p><b>${esc(x.campName)}</b> <span class="pill green">VERIFIED</span><div class="muted">${esc(x.venue)} · ${esc(x.start)} to ${esc(x.end)}</div></p>`).join('')||'<div class="empty">No verified camp records yet.</div>'}<h3 style="margin-top:16px">Pending Camp Submissions</h3>${(db.cadets.find(x=>x.id===currentUser.id)?.pendingCampSubmissions||[]).map(x=>`<p>${esc(x.campName)} <span class="pill amber">PENDING ANO VERIFICATION</span></p>`).join('')||'<div class="muted">No pending camp submissions.</div>'}</div>`:''}` }
+function editCamp(id){if(!currentUser||currentUser.role!=='ANO')return;const c=db.camps.find(x=>x.id===id);if(!c)return;openModal('Edit Camp',`<form onsubmit="updateCamp(event,'${esc(id)}')"><div class="formgrid">${field('Camp name','name',true)}${selectField('Camp type','type',['ATC','CATC','RDC','Pre-RDC','IGC','TSC','NIC','Other'])}${field('Venue','venue',true)}${field('Start date','start',true)}${field('End date','end',true)}${selectField('Status','status',['Planned','Ongoing','Completed','Cancelled'])}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save changes</button></div></form>`);Object.entries(c).forEach(([k,v])=>{const el=document.querySelector(`[name="${k}"]`);if(el)el.value=v});['start','end'].forEach(k=>{const el=document.querySelector(`[name="${k}"]`);if(el)el.type='date'})}
+function updateCamp(e,id){e.preventDefault();if(!currentUser||currentUser.role!=='ANO')return;const c=db.camps.find(x=>x.id===id);Object.assign(c,Object.fromEntries(new FormData(e.target)));save();closeModal();render()}
+function deleteCamp(id){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can delete camps.');return}const c=db.camps.find(x=>x.id===id);if(!c)return;if(!confirm(`Delete camp “${c.name}”? This cannot be undone in this prototype.`))return;db.camps=db.camps.filter(x=>x.id!==id);save();render()}
+function openCamp(){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can add or edit camps.');return}openModal('Add Camp',`<form onsubmit="saveCamp(event)"><div class="formgrid">${field('Camp name','name',true)}${selectField('Camp type','type',['ATC','CATC','RDC','Pre-RDC','IGC','TSC','NIC','Other'])}${field('Venue','venue',true)}${field('Start date','start',true)}${field('End date','end',true)}${selectField('Status','status',['Planned','Ongoing','Completed','Cancelled'])}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save Camp</button></div></form>`);document.querySelector('[name=start]').type='date';document.querySelector('[name=end]').type='date'}
+function saveCamp(e){e.preventDefault();if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can add camps.');return}let c=Object.fromEntries(new FormData(e.target));c.id='CAMP'+String(Date.now()).slice(-6);db.camps.push(c);save();closeModal();render()}
+function campParticipants(id){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can manage camp participants.');return}let camp=db.camps.find(x=>x.id===id);openModal('Camp participants · '+camp.name,`<div class="muted">Select cadets to nominate. This prototype stores selected names in the camp record.</div><form onsubmit="saveParticipants(event,'${id}')">${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<label style="display:block;padding:8px;border-bottom:1px solid var(--line);font-size:12px"><input type="checkbox" name="p" value="${esc(c.id)}" ${(camp.participants||[]).includes(c.id)?'checked':''}> ${esc(c.name)} · ${esc(c.wing)} · ${esc(c.id)}</label>`).join('')}<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Close</button><button class="btn">Save participants</button></div></form>`)}
+function saveParticipants(e,id){e.preventDefault();let c=db.camps.find(x=>x.id===id);c.participants=[...e.target.querySelectorAll('[name=p]:checked')].map(x=>x.value);save();closeModal();alert('Camp participants saved.')}
+function ranks(){document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Ranks & Certificates</h2><p>Maintain cadet rank progression and certificate records.</p></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th><input type="checkbox" title="Select all visible cadets" onchange="toggleAllVisibleCadets(this)"></th><th>Cadet</th><th>Wing</th><th>Current Rank</th><th>Certificate</th><th>Update</th></tr></thead><tbody>${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.wing)}</td><td>${esc(c.rank)}</td><td>${esc(c.cert||'Not started')}</td><td><button class="btn secondary" onclick="editRank('${esc(c.id)}')">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`}
+function editRank(id){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can update ranks and certificates.');return}let c=db.cadets.find(x=>x.id===id);openModal('Update rank and certificate',`<form onsubmit="saveRank(event,'${id}')">${selectField('Rank','rank',['Cadet','L/Cpl','Cpl','Sgt','JUO','SUO'])}${selectField('Certificate','cert',['Not started','A Certificate','B Certificate','C Certificate','Qualified','Not qualified'])}<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save changes</button></div></form>`);document.querySelector('[name=rank]').value=c.rank;document.querySelector('[name=cert]').value=c.cert||'Not started'}
+function saveRank(e,id){e.preventDefault();let c=db.cadets.find(x=>x.id===id),f=Object.fromEntries(new FormData(e.target));Object.assign(c,f);save();closeModal();render()}
+function reports(){
+ if(currentUser && currentUser.role==='Cadet'){
+   const c=db.cadets.find(x=>x.id===currentUser.id);
+   document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>My ID Card</h2><p>Preview and print your own NCC ID card using ANO-verified details.</p></div></div><div class="panel">${idCardMarkup(c)}<div style="text-align:center"><button class="btn no-print" onclick="window.print()">Print my ID card</button></div></div>`;drawIdQr(c);
+   return;
+ }
+ document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Reports & Cadet ID Cards</h2><p>Export registers and print individual cadet identity cards.</p></div></div><div class="grid2"><section class="panel"><h3>Export reports</h3><p class="muted">Download CSV files that open in Microsoft Excel or Google Sheets.</p><div style="display:grid;gap:9px;margin-top:15px"><button class="btn" onclick="exportCadets()">Download Cadet Register (CSV)</button><button class="btn" onclick="exportAttendance()">Download Attendance Register (CSV)</button><button class="btn" onclick="exportCamps()">Download Camp Register (CSV)</button></div></section><section class="panel"><h3>Print Cadet ID Card</h3><p class="muted">Select a cadet to preview and print a basic ID card.</p><div class="field"><label>Select cadet</label><select id="idSelect">${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.id)}</option>`).join('')}</select></div><button class="btn" onclick="showId()">Preview / Print ID Card</button></section></div><div class="panel"><h3>Attendance eligibility summary</h3><div class="tablewrap"><table><thead><tr><th><input type="checkbox" title="Select all visible cadets" onchange="toggleAllVisibleCadets(this)"></th><th>Cadet</th><th>Wing</th><th>Total Sections Completed</th><th>Present</th><th>Attendance</th><th>Status (76% threshold)</th></tr></thead><tbody>${db.cadets.filter(c=>c.enrol==='Verified').map(c=>{let n=attendanceCounts(c.id);return `<tr><td>${esc(c.name)}</td><td>${esc(c.wing)}</td><td>${n.total}</td><td>${n.present}</td><td>${pct(c.id)}%</td><td><span class="pill ${eligible(c.id)?'green':'red'}">${eligible(c.id)?'Eligible':'Not eligible'}</span></td></tr>`}).join('')}</tbody></table></div></div><div id="idPreview"></div>`}
+function csv(rows,name){let content=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportCadets(){csv([['NCC ID','Name','Register No','Wing','Year','Rank','Phone','Blood Group','Enrolment','Certificate','Present (P)','Camp (C)','Absent (A)','Total Sections Completed','Attendance %','Eligibility'],...db.cadets.filter(c=>c.enrol==='Verified').map(c=>[c.id,c.name,c.reg,c.wing,c.year,c.rank,c.phone,c.blood,c.enrol,c.cert,attendanceCounts(c.id).present,attendanceCounts(c.id).camp,attendanceCounts(c.id).absent,attendanceCounts(c.id).total,pct(c.id),eligible(c.id)?'Eligible':'Not eligible'])],'Naipunnya_NCC_Cadet_Register.csv')}
+function exportAttendance(){csv([['Date','Cadet ID','Cadet Name','Session','Status','Method'],...db.attendance.map(a=>[a.date,a.cadetId,(db.cadets.find(c=>c.id===a.cadetId)||{}).name,a.session,a.status,a.method])],'Naipunnya_NCC_Attendance.csv')}
+function exportCamps(){csv([['Camp ID','Name','Type','Venue','Start','End','Status','Participants'],...db.camps.map(c=>[c.id,c.name,c.type,c.venue,c.start,c.end,c.status,(c.participants||[]).join('; ')])],'Naipunnya_NCC_Camps.csv')}
+function idCardMarkup(c){const id='cadet-id-qr-'+String(c.id).replace(/[^a-z0-9]/gi,'');return `<div class="idcard"><div class="idlogos"><img src="assets/ncc-logo.png" alt="NCC logo"><div class="idcollege">NAIPUNNYA SCHOOL OF MANAGEMENT<small>CHERTHALA · NATIONAL CADET CORPS</small></div><img src="assets/naipunnya-institution-logo.jpg" alt="Naipunnya College logo"></div><hr><div style="font-weight:800;letter-spacing:.12em;color:#102b46">CADET IDENTITY CARD</div><div class="idname">${esc(c.rank||'CDT')} ${esc(c.name)}</div>${c.photoData?`<img class="idphoto" src="${c.photoData}" alt="Cadet photograph">`:'<div class="photo-placeholder" style="margin:12px auto">CADET PHOTO</div>'}<div class="idrows"><b>NCC ID</b><span>${esc(c.id)}</span><b>Wing / Training Year</b><span>${esc(c.wing)} / ${esc(c.year)}</span><b>Blood Group</b><span>${esc(c.blood||'Not entered')}</span></div><div class="idfooter"><div><img class="signature" src="assets/authorised-signature-transparent.png" alt="ANO authorised signature"><b style="font-size:10px">Authorised Signature</b></div><div class="idqr" id="${id}"></div></div></div>`}
+function drawIdQr(c){const el=document.getElementById('cadet-id-qr-'+String(c.id).replace(/[^a-z0-9]/gi,''));if(el){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('idcard',c.id);drawQrWhenReady(el,u.toString(),82)}}
+function renderPublicIdCard(){const id=new URLSearchParams(location.search).get('idcard');if(!id)return false;const c=db.cadets.find(x=>x.id===id);document.body.classList.add('public-id-mode');document.querySelector('.app').innerHTML=`<main class="content"><div id="publicCard">${c?idCardMarkup(c):'<div class="panel empty">ID card not found.</div>'}</div></main>`;if(c)drawIdQr(c);return true;}
+function showId(){let c=db.cadets.find(x=>x.id===document.getElementById('idSelect').value);document.getElementById('idPreview').innerHTML=`<div class="panel"><div class="panelhead"><h3>ID Card Preview</h3><button class="btn secondary no-print" onclick="window.print()">Print card</button></div>${idCardMarkup(c)}</div>`;drawIdQr(c)}
+function notifications(){let isCadet=currentUser&&currentUser.role==='Cadet';const notices=db.notices.map((n,i)=>({n,i})).reverse();document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Notifications & Unit Notices</h2><p>${isCadet?'Notices published by the ANO.':'Create and manage notices for cadets. Notices appear inside this application.'}</p></div>${isCadet?'':'<button class="btn" onclick="openNotice()">＋ Create Notice</button>'}</div>${notices.map(({n,i})=>`<div class="panel"><div class="panelhead"><h3>${esc(n.title)}</h3><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted">${esc(n.date)}</span>${isCadet?'':`<button class="btn secondary" onclick="openNotice(${i})">Edit</button><button class="btn danger" onclick="deleteNotice(${i})">Delete</button>`}</div></div><div class="muted" style="font-size:13px;white-space:pre-wrap">${esc(n.body)}</div></div>`).join('')||'<div class="panel empty">No notices published.</div>'}`}
+function openNotice(index=null){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can create or edit notices.');return}const editing=index!==null,n=editing?db.notices[index]:{title:'',body:''};openModal(editing?'Edit Unit Notice':'Create Unit Notice',`<form onsubmit="saveNotice(event,${editing?index:'null'})">${field('Notice title','title',true)}<div class="field"><label>Message</label><textarea name="body" rows="4" required>${esc(n.body||'')}</textarea></div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">${editing?'Save changes':'Publish notice'}</button></div></form>`);document.querySelector('[name=title]').value=n.title||''}
+function saveNotice(e,index=null){e.preventDefault();if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can save notices.');return}let n=Object.fromEntries(new FormData(e.target));n.date=today();if(index===null)db.notices.push(n);else db.notices[index]={...db.notices[index],...n};save();closeModal();render()}
+function deleteNotice(index){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can delete notices.');return}if(!confirm('Delete this notice permanently from this prototype?'))return;db.notices.splice(index,1);save();render()}
+applyTheme(localStorage.getItem('ncc_display_theme')==='dark'?'dark':'light');if(!renderPublicIdCard())render();setInterval(()=>{finalizeExpiredParades();if(!new URLSearchParams(location.search).has('idcard')&&page==='attendance'&&currentUser?.role==='ANO')attendance()},30000);
+</script></body></html>

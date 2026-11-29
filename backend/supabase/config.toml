@@ -1,0 +1,8 @@
+[functions.ano-create-cadet]
+verify_jwt = false
+
+[functions.cadet-login]
+verify_jwt = false
+
+[functions.cadet-change-initial-password]
+verify_jwt = false
