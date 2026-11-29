@@ -273,8 +273,8 @@ document.addEventListener('change',function(ev){
    if(preview){preview.src=URL.createObjectURL(el.files[0]);preview.style.display='block';}
  }
 },true);
-
-cadets:[],
+const seed = {
+ cadets:[],
  attendance:[],camps:[{id:'CAMP001',name:'Annual Training Camp (ATC)',venue:'To be updated',start:'2026-12-10',end:'2026-12-19',type:'ATC',status:'Planned'}],
 notices:[{title:'Welcome to Naipunnya NCC Management System',body:'This is a demonstration notice. Replace sample records with verified unit information.',date:new Date().toISOString().slice(0,10)}]};
 let db=load(),page='dashboard';
