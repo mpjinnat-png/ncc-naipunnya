@@ -251,7 +251,7 @@ body[data-theme="dark"] .dm-welcome{border-color:#35536c}
 <script>
 const SUPABASE_URL = 'https://qboaypuccvxboluyemyr.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yLrKnx87wMZ6DFOpg2yKXA_XOEvU7Nm';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const KEY='naipunnya_ncc_v1';
 
@@ -376,21 +376,21 @@ async function doLogin(e){
 
  if(loginMode==='ANO'){
    try{
-     const {data,error}=await supabase.auth.signInWithPassword({
+     const {data,error}=await sbClient.auth.signInWithPassword({
        email:id.toLowerCase(),
        password:pass
      });
 
      if(error) throw error;
 
-     const {data:profile,error:profileError}=await supabase
+     const {data:profile,error:profileError}=await sbClient
        .from('profiles')
        .select('role,full_name')
        .eq('id',data.user.id)
        .single();
 
      if(profileError || !profile || profile.role!=='ano'){
-       await supabase.auth.signOut();
+       await sbClient.auth.signOut();
        alert('ANO account verification failed. Contact the system administrator.');
        return;
      }
