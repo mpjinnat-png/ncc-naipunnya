@@ -247,7 +247,12 @@ body[data-theme="dark"] .dm-welcome{border-color:#35536c}
 
 <div class="modalback" id="modalback"><div class="modal"><div class="modalhead"><h3 id="modalTitle">Add record</h3><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://qboaypuccvxboluyemyr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yLrKnx87wMZ6DFOpg2yKXA_XOEvU7Nm';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const KEY='naipunnya_ncc_v1';
 
 // Keep ordinary text entry and saved form text in uppercase. Never transform passwords or email addresses.
@@ -288,19 +293,6 @@ save();
 refreshCadetYears();
 // New cadet records remain provisional until the ANO verifies them.
 (db.cadets||[]).forEach(c=>{if(!c.enrol || c.enrol==='Pending') c.enrol='Not Verified';});
-const officialRoster=seed.cadets;
-if(db.rosterVersion!==6){
- const previous=new Map((db.cadets||[]).map(c=>[c.id,c]));
- db.cadets=officialRoster.map(r=>({...r,...(previous.get(r.id)||{}),
-   id:r.id,name:r.name,reg:r.reg,wing:r.wing,rank:r.rank,year:r.year,
-   currentPresent:r.currentPresent,currentCamp:r.currentCamp,currentAbsent:r.currentAbsent,
-   loginPassword:(previous.get(r.id)||{}).loginPassword||r.loginPassword}));
- db.rosterVersion=6; save();
-}
-// Confirmed official enrolment date supplied for this 27-cadet roster.
-// Apply only to matching NCC IDs; preserve all other cadet fields and attendance records.
-(db.cadets||[]).forEach(c=>{if(officialRoster.some(r=>r.id===c.id)){c.enrolmentDate='10-07-2026';c.cohortStartDate='10-07-2026';c.year=academicYearFor(c);}});
-save();
 
 let selectedCadetIds = [];
 
