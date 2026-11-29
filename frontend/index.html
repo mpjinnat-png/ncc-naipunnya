@@ -367,22 +367,79 @@ function chooseLogin(mode){
  document.getElementById('cadetRegistration').style.display=mode==='Cadet'?'block':'none';
  document.getElementById('anoLoginHelp').style.display=mode==='ANO'?'block':'none';
 }
-function doLogin(e){
+
+async function doLogin(e){
  e.preventDefault();
+
  const id=document.getElementById('loginId').value.trim();
  const pass=document.getElementById('loginPassword').value;
+
  if(loginMode==='ANO'){
-   if(id.toUpperCase()!=='ANO' || pass!=='ANO123'){alert('Invalid ANO demo login. For this prototype use Login ID: ANO and Password: ANO123.');return}
-   currentUser={role:'ANO',id:'ANO'};enterApp();
- } else {
+   try{
+     const {data,error}=await supabase.auth.signInWithPassword({
+       email:id.toLowerCase(),
+       password:pass
+     });
+
+     if(error) throw error;
+
+     const {data:profile,error:profileError}=await supabase
+       .from('profiles')
+       .select('role,full_name')
+       .eq('id',data.user.id)
+       .single();
+
+     if(profileError || !profile || profile.role!=='ano'){
+       await supabase.auth.signOut();
+       alert('ANO account verification failed. Contact the system administrator.');
+       return;
+     }
+
+     currentUser={
+       role:'ANO',
+       id:data.user.id,
+       name:profile.full_name
+     };
+
+     enterApp();
+
+   }catch(error){
+     alert('ANO login failed: '+error.message);
+   }
+
+ }else{
    const enteredId=String(id||'').trim().replace(/\s+/g,'').toUpperCase();
-   const enteredPassword=String(pass||''); // Passwords are case-sensitive: preserve every character exactly.
-   const cadet=db.cadets.find(c=>String(c.id||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId||String(c.reg||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId);
-   if(!cadet || !['Verified','Approved'].includes(String(cadet.enrol||'').trim()) || enteredPassword!==String(cadet.loginPassword||'NCC123')){alert('Login failed. Check the full Regimental Number and password. For first login use NCC123.');return}
-   if(cadet.accountStatus==='Disabled' || cadet.year==='Course Completed'){alert('Your NCC training is completed. Contact ANO if you need your record reactivated.');return}
-   currentUser={role:'Cadet',id:cadet.id};if(cadet.passwordChanged!==true || cadet.mustChangePassword===true){cadet.mustChangePassword=true;save();showForcedPasswordChange(cadet);return}enterApp();
+   const enteredPassword=String(pass||'');
+
+   const cadet=db.cadets.find(c=>
+     String(c.id||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId ||
+     String(c.reg||'').trim().replace(/\s+/g,'').toUpperCase()===enteredId
+   );
+
+   if(!cadet || !['Verified','Approved'].includes(String(cadet.enrol||'').trim()) ||
+      enteredPassword!==String(cadet.loginPassword||'NCC123')){
+     alert('Login failed. Check your Regimental Number and password.');
+     return;
+   }
+
+   if(cadet.accountStatus==='Disabled' || cadet.year==='Course Completed'){
+     alert('Your NCC training is completed. Contact ANO if you need your record reactivated.');
+     return;
+   }
+
+   currentUser={role:'Cadet',id:cadet.id};
+
+   if(cadet.passwordChanged!==true || cadet.mustChangePassword===true){
+     cadet.mustChangePassword=true;
+     save();
+     showForcedPasswordChange(cadet);
+     return;
+   }
+
+   enterApp();
  }
 }
+
 function showForcedPasswordChange(c){document.getElementById('loginScreen').style.display='none';openModal('Change temporary password before continuing',`<p class="notice">ANO has issued or reset your password. You must create a new password before using the cadet system.</p><form onsubmit="completeForcedPassword(event,'${esc(c.id)}')"><div class="field"><label>New password</label><input name="newPassword" type="password" minlength="4" required autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input name="confirmPassword" type="password" minlength="4" required autocomplete="new-password"></div><div class="actions"><button class="btn">Save password and continue</button></div></form>`)}
 function completeForcedPassword(e,id){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===id);if(!c)return;if(f.newPassword!==f.confirmPassword||f.newPassword.length<4){alert('Passwords must match and contain at least 4 characters.');return}c.loginPassword=f.newPassword;c.passwordChanged=true;c.mustChangePassword=false;save();closeModal();currentUser={role:'Cadet',id};enterApp()}
 function enterApp(){
