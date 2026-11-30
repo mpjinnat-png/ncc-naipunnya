@@ -249,8 +249,8 @@ body[data-theme="dark"] .dm-welcome{border-color:#35536c}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://qboaypuccvxboluyemyr.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yLrKnx87wMZ6DFOpg2yKXA_XOEvU7Nm';
+const SUPABASE_URL = '%VITE_SUPABASE_URL%';
+const SUPABASE_PUBLISHABLE_KEY = '%VITE_SUPABASE_PUBLISHABLE_KEY%';
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const KEY='naipunnya_ncc_v1';
