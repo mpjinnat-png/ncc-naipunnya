@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Naipunnya NCC Management System — V10 Prototype</title>
+<meta name="supabase-url" content="%VITE_SUPABASE_URL%">
+<meta name="supabase-publishable-key" content="%VITE_SUPABASE_PUBLISHABLE_KEY%">
 <style>
 :root{--navy:#102b46;--blue:#1d527c;--gold:#e4b64b;--bg:#f3f6fa;--ink:#1d2939;--muted:#667085;--line:#e4e9f0;--green:#16865b;--red:#c63d4f}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -249,8 +251,12 @@ body[data-theme="dark"] .dm-welcome{border-color:#35536c}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = '%VITE_SUPABASE_URL%';
-const SUPABASE_PUBLISHABLE_KEY = '%VITE_SUPABASE_PUBLISHABLE_KEY%';
+const SUPABASE_URL = document.querySelector('meta[name="supabase-url"]')?.content?.trim() || '';
+const SUPABASE_PUBLISHABLE_KEY = document.querySelector('meta[name="supabase-publishable-key"]')?.content?.trim() || '';
+if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes('%VITE_')) {
+  throw new Error('Supabase configuration is missing from this Vercel build. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then redeploy.');
+}
+if (!window.supabase?.createClient) throw new Error('Supabase client library did not load. Check the browser connection and refresh.');
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const KEY='naipunnya_ncc_v1';
