@@ -708,7 +708,7 @@ async function saveCadet(e){
  if(!nccId||!reg||!fullName||!enrolled){alert('Enter the NCC ID, Regimental Number, full name and a valid enrolment date.');return}
  if(!['SD','SW'].includes(wing)){alert('Select SD or SW wing.');return}
  if(db.cadets.some(c=>String(c.id||'').toUpperCase()===nccId||String(c.reg||c.id||'').toUpperCase()===reg)){alert('That NCC ID or Regimental Number already exists in the current register.');return}
- const trainingYear=academicYearFor({id:reg,cohortStartDate:enrolled.toISOString().slice(0,10)});
+ const trainingYear=academicYearFor({id:reg,cohortStartDate:`${enrolled.getFullYear()}-${String(enrolled.getMonth()+1).padStart(2,'0')}-${String(enrolled.getDate()).padStart(2,'0')}`});
  const payload={
    id:reg,ncc_id:nccId,full_name:fullName,wing,rank:String(f.rank||'CDT').toUpperCase(),
    enrol_status:'Pending',enrolment_date:enrolled.toISOString().slice(0,10),
