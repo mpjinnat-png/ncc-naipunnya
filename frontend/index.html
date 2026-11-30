@@ -401,6 +401,7 @@ async function doLogin(e){
        name:profile.full_name
      };
 
+     await loadCadetsFromSupabase();
      enterApp();
 
    }catch(error){
@@ -442,6 +443,62 @@ async function doLogin(e){
 
 function showForcedPasswordChange(c){document.getElementById('loginScreen').style.display='none';openModal('Change temporary password before continuing',`<p class="notice">ANO has issued or reset your password. You must create a new password before using the cadet system.</p><form onsubmit="completeForcedPassword(event,'${esc(c.id)}')"><div class="field"><label>New password</label><input name="newPassword" type="password" minlength="4" required autocomplete="new-password"></div><div class="field"><label>Confirm new password</label><input name="confirmPassword" type="password" minlength="4" required autocomplete="new-password"></div><div class="actions"><button class="btn">Save password and continue</button></div></form>`)}
 function completeForcedPassword(e,id){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),c=db.cadets.find(x=>x.id===id);if(!c)return;if(f.newPassword!==f.confirmPassword||f.newPassword.length<4){alert('Passwords must match and contain at least 4 characters.');return}c.loginPassword=f.newPassword;c.passwordChanged=true;c.mustChangePassword=false;save();closeModal();currentUser={role:'Cadet',id};enterApp()}
+// Convert the database's canonical Regimental Number (cadets.id) into the
+// V10 display model. V10 uses NCC ID as c.id and Regimental Number as c.reg.
+function mapSupabaseCadetToApp(row){
+ const enrolStatus=String(row.enrol_status||'Pending').trim();
+ const enrolled=row.enrolment_date||'';
+ const mapped={
+  id:row.ncc_id||row.id,
+  reg:row.id,
+  name:row.full_name||'',
+  wing:row.wing||'',
+  rank:row.rank||'CDT',
+  enrol:enrolStatus==='Pending'?'Not Verified':enrolStatus,
+  enrolmentDate:enrolled,
+  cohortStartDate:enrolled,
+  year:academicYearFor({id:row.id,enrolmentDate:enrolled}),
+  phone:row.phone||'',
+  email:row.email||'',
+  dob:row.date_of_birth||'',
+  blood:row.blood_group||'',
+  address:row.address||'',
+  gender:row.gender||'',
+  course:row.course||'',
+  guardian:row.guardian_name||'',
+  guardianPhone:row.guardian_phone||'',
+  emergencyName:row.emergency_name||'',
+  emergencyPhone:row.emergency_phone||'',
+  cert:row.certificate_status||'Not started',
+  accountStatus:row.account_status||'Active',
+  photoPath:row.photo_path||'',
+  photoData:'',
+  pendingProfile:row.pending_profile||null,
+  currentPresent:Number(row.legacy_present||0),
+  currentAbsent:Number(row.legacy_absent||0),
+  currentCamp:Number(row.legacy_camp||0),
+  hasLogin:false,
+  mustChangePassword:false,
+  verifiedAt:row.verified_at||null,
+  verifiedBy:row.verified_by||null
+ };
+ mapped.year=academicYearFor(mapped);
+ return mapped;
+}
+
+async function loadCadetsFromSupabase(){
+ if(!currentUser||currentUser.role!=='ANO')return;
+ const {data,error}=await sbClient
+  .from('cadets')
+  .select('*')
+  .order('full_name',{ascending:true});
+ if(error)throw error;
+ db.cadets=(data||[]).map(mapSupabaseCadetToApp);
+ refreshCadetYears();
+ save();
+ return db.cadets;
+}
+
 function enterApp(){
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('userRole').textContent=currentUser.role;
@@ -718,14 +775,10 @@ async function saveCadet(e){
  try{
    const {data,error}=await sbClient.from('cadets').insert(payload).select('*').single();
    if(error)throw error;
-   const localCadet={
-     id:data.ncc_id||nccId,reg:data.id,name:data.full_name,wing:data.wing,rank:data.rank,
-     enrol:'Not Verified',enrolmentDate:data.enrolment_date,cohortStartDate:data.enrolment_date,
-     year:data.training_year||trainingYear,phone:data.phone||'',blood:data.blood_group||'',
-     cert:data.certificate_status||'Not started',accountStatus:data.account_status||'Active',
-     hasLogin:false,mustChangePassword:true
-   };
-   db.cadets.push(localCadet);save();closeModal();render();
+   const localCadet=mapSupabaseCadetToApp(data);
+   const existingIndex=db.cadets.findIndex(c=>c.reg===localCadet.reg||c.id===localCadet.id);
+   if(existingIndex>=0)db.cadets[existingIndex]=localCadet;else db.cadets.push(localCadet);
+   save();closeModal();render();
    const photoFile=e.target.elements.newCadetPhoto?.files?.[0]||e.target.elements.newCadetCamera?.files?.[0];
    alert('Cadet record saved to Supabase as NOT VERIFIED. Cadet login will be created only after ANO verification.'+(photoFile?'\\n\\nPhoto upload is not connected yet; please add the photo after the photo-storage integration.':''));
  }catch(error){
@@ -808,7 +861,15 @@ function setAllAttendance(v){document.querySelectorAll('#modalBody select[name^=
 function saveBulkAttendance(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),date=f.date;let count=0;db.cadets.filter(c=>c.enrol==='Verified').forEach(c=>{const status=f['status_'+c.id];if(status){const old=db.attendance.find(a=>a.cadetId===c.id&&a.date===date);const row={cadetId:c.id,date,paradeNo:db.activeParade?.date===date?db.activeParade.paradeNo:null,paradeId:db.activeParade?.date===date?db.activeParade.id:null,section:db.activeParade?.date===date?db.activeParade.paradeNo:null,status,method:'ANO Bulk Entry (Final)',markedAt:new Date().toISOString()};if(old)Object.assign(old,row,{updatedAt:new Date().toISOString()});else db.attendance.push(row);count++}});save();closeModal();render();alert('Final attendance saved for '+count+' verified cadets. Cadet totals updated.')}
 function finalizeExpiredParades(){const now=new Date();(db.parades||[]).forEach(p=>{if(!p.finalized && now>new Date(p.date+'T23:59:59')){db.cadets.filter(c=>c.enrol==='Verified'&&!isCompletedCadet(c)).forEach(c=>{if(!db.attendance.some(a=>a.cadetId===c.id&&a.paradeId===p.id)){db.attendance.push({cadetId:c.id,date:p.date,paradeId:p.id,paradeNo:p.paradeNo,status:'Absent',method:'Automatic close 11:59 PM',markedAt:new Date().toISOString()})}});p.finalized=true;p.active=false;}});save()}
 function editParadeAttendance(){openBulkAttendance()}
-function refreshDashboard(){if(page==='verification')verification();else render();alert('Prototype data refreshed from this browser storage. Online multi-device refresh requires Supabase integration.')}
+async function refreshDashboard(){
+ if(!currentUser){return}
+ if(currentUser.role==='ANO'){
+  try{await loadCadetsFromSupabase();render();alert('Cadet register refreshed from Supabase.')}
+  catch(error){console.error('Supabase refresh failed:',error);alert('Could not refresh the cadet register: '+(error.message||'Unknown error'))}
+  return;
+ }
+ render();
+}
 function attendanceTable(){return db.attendance.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Section</th><th>Cadet</th><th>Wing</th><th>Status</th><th>Method</th></tr></thead><tbody>${db.attendance.slice().reverse().map(a=>{let c=db.cadets.find(x=>x.id===a.cadetId)||{};return `<tr><td>${esc(a.date)}</td><td>${esc(a.section||'—')}</td><td>${esc(c.name||a.cadetId)}</td><td>${esc(c.wing||'')}</td><td><span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'red':'amber'}">${esc(a.status)}</span></td><td>${esc(a.method)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No attendance recorded yet.</div>'}
 function renderAttRows(){const box=document.getElementById('attRows'),wing=document.getElementById('attWing')?.value||'';if(!box)return;const sec=document.getElementById('attSection')?.value||'';const rows=db.attendance.filter(a=>(!wing||((db.cadets.find(c=>c.id===a.cadetId)||{}).wing===wing))&&(!sec||String(a.section||'')===sec));box.innerHTML=rows.length?`<div class="tablewrap"><table><thead><tr><th>Date</th><th>Section</th><th>Cadet</th><th>Wing</th><th>Status</th><th>Method</th></tr></thead><tbody>${rows.slice().reverse().map(a=>{let c=db.cadets.find(x=>x.id===a.cadetId)||{};return `<tr><td>${esc(a.date)}</td><td>${esc(a.section||'—')}</td><td>${esc(c.name||a.cadetId)}</td><td>${esc(c.wing||'')}</td><td><span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'red':'amber'}">${esc(a.status)}</span></td><td>${esc(a.method)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">No attendance records for this filter.</div>'}
 function openAttendance(){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can manage attendance.');return}if(!db.cadets.some(c=>c.enrol==='Verified')){alert('No ANO-verified cadets are available for attendance.');return}openModal('Mark Attendance',`<form onsubmit="saveAttendance(event)"><div class="field"><label>Cadet</label><select name="cadetId">${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.id)}</option>`).join('')}</select></div><div class="formgrid">${field('Date','date',true)}${selectField('Session type','session',['Parade','College','Camp','Training','Event'])}${selectField('Attendance status','status',['Present','Absent','Leave'])}${selectField('Method','method',['Manual','QR Code'])}</div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save Attendance</button></div></form>`);document.querySelector('[name=date]').value=today()}
