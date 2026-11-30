@@ -952,7 +952,28 @@ function saveParticipants(e,id){e.preventDefault();let c=db.camps.find(x=>x.id==
 function ranks(){document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Ranks & Certificates</h2><p>Maintain cadet rank progression and certificate records.</p></div></div><div class="panel"><div class="tablewrap"><table><thead><tr><th><input type="checkbox" title="Select all visible cadets" onchange="toggleAllVisibleCadets(this)"></th><th>Cadet</th><th>Wing</th><th>Current Rank</th><th>Certificate</th><th>Update</th></tr></thead><tbody>${db.cadets.filter(c=>c.enrol==='Verified').map(c=>`<tr><td><b>${esc(c.name)}</b><div class="muted">${esc(c.id)}</div></td><td>${esc(c.wing)}</td><td>${esc(c.rank)}</td><td>${esc(c.cert||'Not started')}</td><td><button class="btn secondary" onclick="editRank('${esc(c.id)}')">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`}
 function editRank(id){if(currentUser && currentUser.role!=='ANO'){alert('Only ANO can update ranks and certificates.');return}let c=db.cadets.find(x=>x.id===id);openModal('Update rank and certificate',`<form onsubmit="saveRank(event,'${id}')">${selectField('Rank','rank',['Cadet','L/Cpl','Cpl','Sgt','JUO','SUO'])}${selectField('Certificate','cert',['Not started','A Certificate','B Certificate','C Certificate','Qualified','Not qualified'])}<div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">Save changes</button></div></form>`);document.querySelector('[name=rank]').value=c.rank;document.querySelector('[name=cert]').value=c.cert||'Not started'}
 function saveRank(e,id){e.preventDefault();let c=db.cadets.find(x=>x.id===id),f=Object.fromEntries(new FormData(e.target));Object.assign(c,f);save();closeModal();render()}
-function reports(){
+async function loadReportsData(){
+ if(!currentUser)return;
+ const [attendanceResult,campResult,participantResult]=await Promise.all([
+  sbClient.from('attendance').select('*').order('attendance_date',{ascending:true}),
+  sbClient.from('camps').select('*').order('start_date',{ascending:false}),
+  sbClient.from('camp_participants').select('camp_id,cadet_id,participation_status')
+ ]);
+ for(const result of [attendanceResult,campResult,participantResult])if(result.error)throw result.error;
+ const regToNcc=new Map(db.cadets.map(c=>[c.reg||c.id,c.id]));
+ db.attendance=(attendanceResult.data||[]).map(a=>({
+  id:a.id,cadetId:regToNcc.get(a.cadet_id)||a.cadet_id,date:a.attendance_date,
+  paradeNo:a.parade_number,paradeId:a.parade_id||null,section:a.section||'',
+  session:a.session_type||'Parade',status:a.status,method:a.method||'Manual'
+ }));
+ db.camps=(campResult.data||[]).map(c=>({
+  id:c.id,name:c.title,type:c.camp_type||'Other',venue:c.venue||'',
+  start:c.start_date||'',end:c.end_date||'',status:c.status,
+  participants:(participantResult.data||[]).filter(p=>p.camp_id===c.id&&['Nominated','Selected','Attended'].includes(p.participation_status)).map(p=>regToNcc.get(p.cadet_id)||p.cadet_id)
+ }));
+}
+async function reports(){
+ try{await loadReportsData()}catch(error){console.error('Reports data load failed:',error);alert('Could not load live reports from Supabase: '+error.message);return}
  if(currentUser && currentUser.role==='Cadet'){
    const c=db.cadets.find(x=>x.id===currentUser.id);
    document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>My ID Card</h2><p>Preview and print your own NCC ID card using ANO-verified details.</p></div></div><div class="panel">${idCardMarkup(c)}<div style="text-align:center"><button class="btn no-print" onclick="window.print()">Print my ID card</button></div></div>`;drawIdQr(c);
@@ -967,9 +988,34 @@ function idCardMarkup(c){const id='cadet-id-qr-'+String(c.id).replace(/[^a-z0-9]
 function drawIdQr(c){const el=document.getElementById('cadet-id-qr-'+String(c.id).replace(/[^a-z0-9]/gi,''));if(el){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('idcard',c.id);drawQrWhenReady(el,u.toString(),82)}}
 function renderPublicIdCard(){const id=new URLSearchParams(location.search).get('idcard');if(!id)return false;const c=db.cadets.find(x=>x.id===id);document.body.classList.add('public-id-mode');document.querySelector('.app').innerHTML=`<main class="content"><div id="publicCard">${c?idCardMarkup(c):'<div class="panel empty">ID card not found.</div>'}</div></main>`;if(c)drawIdQr(c);return true;}
 function showId(){let c=db.cadets.find(x=>x.id===document.getElementById('idSelect').value);document.getElementById('idPreview').innerHTML=`<div class="panel"><div class="panelhead"><h3>ID Card Preview</h3><button class="btn secondary no-print" onclick="window.print()">Print card</button></div>${idCardMarkup(c)}</div>`;drawIdQr(c)}
-function notifications(){let isCadet=currentUser&&currentUser.role==='Cadet';const notices=db.notices.map((n,i)=>({n,i})).reverse();document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Notifications & Unit Notices</h2><p>${isCadet?'Notices published by the ANO.':'Create and manage notices for cadets. Notices appear inside this application.'}</p></div>${isCadet?'':'<button class="btn" onclick="openNotice()">＋ Create Notice</button>'}</div>${notices.map(({n,i})=>`<div class="panel"><div class="panelhead"><h3>${esc(n.title)}</h3><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted">${esc(n.date)}</span>${isCadet?'':`<button class="btn secondary" onclick="openNotice(${i})">Edit</button><button class="btn danger" onclick="deleteNotice(${i})">Delete</button>`}</div></div><div class="muted" style="font-size:13px;white-space:pre-wrap">${esc(n.body)}</div></div>`).join('')||'<div class="panel empty">No notices published.</div>'}`}
+async function notifications(){
+ let isCadet=currentUser&&currentUser.role==='Cadet';
+ try{
+  let query=sbClient.from('notices').select('*').order('created_at',{ascending:false});
+  if(isCadet)query=query.eq('published',true).in('audience',['all','cadets']);
+  const {data,error}=await query;if(error)throw error;
+  db.notices=(data||[]).map(n=>({id:n.id,title:n.title,body:n.body,date:n.created_at?new Date(n.created_at).toLocaleDateString('en-IN'):'',published:n.published,audience:n.audience}));
+ }catch(error){console.error('Notices load failed:',error);document.getElementById('view').innerHTML='<div class="panel empty">Could not load notices from Supabase. '+esc(error.message)+'</div>';return}
+ const notices=db.notices.map((n,i)=>({n,i})).reverse();document.getElementById('view').innerHTML=`<div class="welcome"><div><h2>Notifications & Unit Notices</h2><p>${isCadet?'Notices published by the ANO.':'Create and manage notices for cadets. Notices appear inside this application.'}</p></div>${isCadet?'':'<button class="btn" onclick="openNotice()">＋ Create Notice</button>'}</div>${notices.map(({n,i})=>`<div class="panel"><div class="panelhead"><h3>${esc(n.title)}</h3><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted">${esc(n.date)}</span>${isCadet?'':`<button class="btn secondary" onclick="openNotice(${i})">Edit</button><button class="btn danger" onclick="deleteNotice(${i})">Delete</button>`}</div></div><div class="muted" style="font-size:13px;white-space:pre-wrap">${esc(n.body)}</div></div>`).join('')||'<div class="panel empty">No notices published.</div>'}`}
 function openNotice(index=null){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can create or edit notices.');return}const editing=index!==null,n=editing?db.notices[index]:{title:'',body:''};openModal(editing?'Edit Unit Notice':'Create Unit Notice',`<form onsubmit="saveNotice(event,${editing?index:'null'})">${field('Notice title','title',true)}<div class="field"><label>Message</label><textarea name="body" rows="4" required>${esc(n.body||'')}</textarea></div><div class="actions"><button type="button" class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn">${editing?'Save changes':'Publish notice'}</button></div></form>`);document.querySelector('[name=title]').value=n.title||''}
-function saveNotice(e,index=null){e.preventDefault();if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can save notices.');return}let n=Object.fromEntries(new FormData(e.target));n.date=today();if(index===null)db.notices.push(n);else db.notices[index]={...db.notices[index],...n};save();closeModal();render()}
-function deleteNotice(index){if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can delete notices.');return}if(!confirm('Delete this notice permanently from this prototype?'))return;db.notices.splice(index,1);save();render()}
+async function saveNotice(e,index=null){
+ e.preventDefault();if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can save notices.');return}
+ const values=Object.fromEntries(new FormData(e.target));
+ const payload={title:String(values.title||'').trim(),body:String(values.body||'').trim(),audience:'all',published:true,created_by:(await sbClient.auth.getUser()).data.user?.id};
+ if(!payload.title||!payload.body){alert('Enter a notice title and message.');return}
+ let result;
+ if(index===null)result=await sbClient.from('notices').insert(payload);
+ else {const existing=db.notices[index];if(!existing?.id){alert('Notice record not found. Refresh and try again.');return}result=await sbClient.from('notices').update({title:payload.title,body:payload.body,audience:payload.audience,published:true}).eq('id',existing.id)}
+ if(result.error){alert('Notice was not saved: '+result.error.message);return}
+ closeModal();await notifications();
+}
+async function deleteNotice(index){
+ if(!currentUser||currentUser.role!=='ANO'){alert('Only ANO can delete notices.');return}
+ const notice=db.notices[index];if(!notice?.id)return;
+ if(!confirm('Delete this notice permanently?'))return;
+ const {error}=await sbClient.from('notices').delete().eq('id',notice.id);
+ if(error){alert('Notice was not deleted: '+error.message);return}
+ await notifications();
+}
 applyTheme(localStorage.getItem('ncc_display_theme')==='dark'?'dark':'light');if(!renderPublicIdCard())render();setInterval(()=>{finalizeExpiredParades();if(!new URLSearchParams(location.search).has('idcard')&&page==='attendance'&&currentUser?.role==='ANO')attendance()},30000);
 </script></body></html>
