@@ -243,6 +243,7 @@ body[data-theme="dark"] .dm-welcome{border-color:#35536c}
    <div id="anoLoginHelp" class="login-help">ANO has administrative access to register cadets, verify details, manage attendance, camps, ranks, certificates and reports.</div>
    <button class="btn" style="width:100%;margin-top:16px">Login</button>
   </form>
+  <div id="loginStatus" class="login-help" role="status" aria-live="polite" style="display:none;margin-top:10px"></div>
   <div class="login-help"><b>Prototype note:</b> Login screen is a front-end demonstration. Real password authentication and protected accounts must be configured in the secure cloud version before real cadet data is entered.</div>
  </div>
 </div>
@@ -376,6 +377,11 @@ function chooseLogin(mode){
 
 async function doLogin(e){
  e.preventDefault();
+ const statusEl=document.getElementById('loginStatus');
+ if(statusEl){statusEl.style.display='block';statusEl.textContent='Connecting to Supabase…';}
+ const submitButton=e?.submitter||document.querySelector('#loginId')?.form?.querySelector('button[type="submit"],button:not([type])');
+ if(submitButton){submitButton.disabled=true;submitButton.textContent='Connecting…';}
+ const restoreLoginButton=()=>{if(submitButton){submitButton.disabled=false;submitButton.textContent='Login';}};
 
  const id=document.getElementById('loginId').value.trim();
  const pass=document.getElementById('loginPassword').value;
@@ -411,8 +417,9 @@ async function doLogin(e){
      enterApp();
 
    }catch(error){
-     alert('ANO login failed: '+error.message);
-   }
+     if(statusEl){statusEl.textContent='ANO login failed: '+(error?.message||String(error));statusEl.style.color='#b42318';}
+     alert('ANO login failed: '+(error?.message||String(error)));
+   }finally{restoreLoginButton();}
 
  }else{
    const enteredId=String(id||'').trim().replace(/\s+/g,'').toUpperCase();
