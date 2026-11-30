@@ -16,12 +16,13 @@ alter table public.cadets
   add column if not exists verified_at timestamptz,
   add column if not exists verified_by uuid references public.profiles(id) on delete set null;
 
--- V10 QR attendance is tied to a parade session and a one-time session token.
+-- V10 QR attendance is tied to a parade session. Store only a SHA-256 token hash;
+-- the raw QR token is generated and validated by a trusted Edge Function.
 create table if not exists public.parades (
   id text primary key,
   parade_date date not null,
   parade_number smallint not null check (parade_number between 1 and 36),
-  token text not null unique,
+  token_hash text not null unique,
   sections jsonb not null default '{}'::jsonb,
   is_active boolean not null default true,
   is_finalized boolean not null default false,
@@ -56,23 +57,11 @@ create index if not exists attendance_parade_idx
 alter table public.parades enable row level security;
 
 drop policy if exists parades_read_ano_or_active_cadet on public.parades;
+-- Cadets must not read this table: it contains token hashes and session controls.
+-- A trusted Edge Function validates QR submissions and returns only safe session data.
 create policy parades_read_ano_or_active_cadet on public.parades
 for select to authenticated
-using (
-  public.is_ano()
-  or (
-    is_active = true
-    and is_finalized = false
-    and exists (
-      select 1
-      from public.cadets c
-      where c.id = public.current_cadet_id()
-        and c.enrol_status = 'Verified'
-        and c.account_status = 'Active'
-    )
-    and not public.cadet_first_login_pending()
-  )
-);
+using (public.is_ano());
 
 drop policy if exists parades_ano_manage on public.parades;
 create policy parades_ano_manage on public.parades
