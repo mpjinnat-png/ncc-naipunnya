@@ -732,7 +732,28 @@ function drawQrWhenReady(el,textValue,size=160,attempt=0){
  else el.innerHTML='<span class="muted">QR library unavailable. Check internet connection and reload.</span>';
 }
 function drawAttendanceQR(){const p=db.activeParade;if(!p)return;const el=document.getElementById('sectionQrAll');if(el)drawQrWhenReady(el,JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,paradeNo:p.paradeNo,token:p.token}),160)}
-function printParadeQr(){const p=db.activeParade;if(!p)return;const w=window.open('','_blank','width=500,height=600');if(!w){alert('Allow pop-ups to print the QR.');return}w.document.write(`<html><head><title>Parade QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>Naipunnya NCC — Parade ${p.paradeNo}</h2><p>${p.date}</p><div id="q"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('q'),{text:${JSON.stringify(JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,paradeNo:p.paradeNo,token:p.token}))},width:240,height:240});<\/script></body></html>`);w.document.close()}
+function printParadeQr(){const p=db.activeParade;if(!p)return;const w=window.open('','_blank','width=500,height=600');if(!w){alert('Allow pop-ups to print the QR.');return}w.document.write(`<html><head><title>Parade QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>Naipunnya NCC — Parade ${p.paradeNo}</h2><p>${p.date}</p><div id="q"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('q'),{text:${JSON.stringify(JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,paradeNo:p.paradeNo,token:p.token}))},width:240,height:240});<\/script>
+  <script>
+    // Keep ANO and Cadet login IDs uppercase while typing.
+    // Password fields remain unchanged.
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginIdInput = document.getElementById('loginId');
+      if (!loginIdInput) return;
+      loginIdInput.addEventListener('input', () => {
+        const start = loginIdInput.selectionStart;
+        const end = loginIdInput.selectionEnd;
+        const upperValue = loginIdInput.value.toUpperCase();
+        if (loginIdInput.value !== upperValue) {
+          loginIdInput.value = upperValue;
+          if (start !== null && end !== null) {
+            loginIdInput.setSelectionRange(start, end);
+          }
+        }
+      });
+    });
+  </script>
+
+</body></html>`);w.document.close()}
 
 function printSectionQr(n){const p=db.activeParade;if(!p)return;const token=p.sections[n];const w=window.open('','_blank','width=500,height=600');if(!w){alert('Allow pop-ups to print the QR.');return}w.document.write(`<html><head><title>Section ${n} QR</title></head><body style="font-family:Arial;text-align:center;padding:30px"><h2>Naipunnya NCC — Section ${n}</h2><p>Parade date: ${p.date}</p><div id="q" style="display:inline-block"></div><p>Scan with your cadet login</p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>new QRCode(document.getElementById('q'),{text:${JSON.stringify(JSON.stringify({app:'NAIPUNNYA-NCC',paradeId:p.id,date:p.date,section:Number(n),token}))},width:240,height:240});<\/script></body></html>`);w.document.close()}
 function closeParade(){if(!currentUser||currentUser.role!=='ANO')return;if(!confirm('Close this parade QR session?'))return;db.activeParade.active=false;save();attendance()}
